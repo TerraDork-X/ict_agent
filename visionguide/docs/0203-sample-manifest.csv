@@ -1,0 +1,1 @@
+sample_id,relative_path,road_segment,scenario,paving_color,lighting,camera_motion,expected_tactile_state,object_class,expected_occupancy,start_ms,end_ms,authorization_record,observed_result,failure_note

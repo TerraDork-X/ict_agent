@@ -1,0 +1,8 @@
+/.venv/
+/models/
+/data/
+/results/
+/video-results.jsonl
+__pycache__/
+*.py[cod]
+.DS_Store

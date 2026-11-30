@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/DARoSLab/GuideTWSI",
+  "clip_start_frame": 285,
+  "frames": 20,
+  "input_resolution": [
+    640,
+    360
+  ],
+  "device": "cpu",
+  "models": {
+    "tactile": {
+      "frames_with_output": 20,
+      "median_ms": 42.15
+    },
+    "obstacle": {
+      "frames_with_output": 20,
+      "median_ms": 32.1
+    }
+  },
+  "bytetrack_ids_seen_in_multiple_frames": 8,
+  "evaluation_scope": "Runtime smoke test on a public edited project video; no accuracy ground truth."
+}

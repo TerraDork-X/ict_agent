@@ -1,0 +1,33 @@
+{
+  "provenance": "controlled_simulation",
+  "tactile": {
+    "tactile_detected": true,
+    "tactile_state": "occluded",
+    "visible_direction": "straight",
+    "confidence": 0.9,
+    "requires_confirmation": true,
+    "state_changed": false
+  },
+  "event": {
+    "schema_version": "0.1",
+    "event_id": "f0c76ab5e88346e39f83d4f028d5b4a7:frame_000014:possible_tactile_occupation:1",
+    "frame_id": "frame_000014",
+    "source": "occupancy",
+    "event_type": "possible_tactile_occupation",
+    "observed_at": "2026-11-28T11:08:06.018915+08:00",
+    "risk_level": "R3",
+    "confidence": 0.9,
+    "status": "uncertain",
+    "message": "可见盲道疑似严重阻断",
+    "details": {
+      "track_id": 1,
+      "object_type": "bicycle",
+      "occupancy": "possible_blockage",
+      "motion_trend": "no_clear_trend",
+      "timestamp_ms": 2800
+    },
+    "type": "possible_tactile_occupation",
+    "level": "R3",
+    "track_id": 1
+  }
+}
