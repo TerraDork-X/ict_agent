@@ -1,0 +1,1614 @@
+{
+  "possible_object_on_crosswalk": {
+    "image": "heon_IMG_1681.JPG",
+    "record": {
+      "frame": 0,
+      "timestamp_ms": null,
+      "tactile": {
+        "task": "segment",
+        "count": 1,
+        "elapsed_ms": 35.5,
+        "detections": [
+          {
+            "class_id": 0,
+            "class_name": "braille",
+            "confidence": 0.2954835593700409,
+            "xyxy": [
+              622.4027709960938,
+              271.107666015625,
+              664.99462890625,
+              275.3493957519531
+            ]
+          }
+        ]
+      },
+      "obstacle": {
+        "task": "detect",
+        "count": 10,
+        "elapsed_ms": 23.9,
+        "detections": [
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.9144982099533081,
+            "xyxy": [
+              302.0003356933594,
+              218.35250854492188,
+              624.6195068359375,
+              328.7981872558594
+            ],
+            "track_id": 1,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  463.30992126464844,
+                  273.5753479003906
+                ],
+                "area": 35631.89332200214,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.8935333490371704,
+            "xyxy": [
+              183.08534240722656,
+              208.56332397460938,
+              372.12200927734375,
+              286.94927978515625
+            ],
+            "track_id": 2,
+            "occupancy": "outside",
+            "tactile_width_overlap": 0.0,
+            "risk_level": "R0",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  277.60367584228516,
+                  247.7563018798828
+                ],
+                "area": 14817.819815854076,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.8639757037162781,
+            "xyxy": [
+              679.3507080078125,
+              207.42715454101562,
+              874.5961303710938,
+              279.42578125
+            ],
+            "track_id": 3,
+            "occupancy": "beside",
+            "tactile_width_overlap": 0.0,
+            "risk_level": "R0",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  776.9734191894531,
+                  243.4264678955078
+                ],
+                "area": 14057.402281371877,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.7695022821426392,
+            "xyxy": [
+              0.29448509216308594,
+              230.1074676513672,
+              61.80835723876953,
+              282.1087341308594
+            ],
+            "track_id": 4,
+            "occupancy": "outside",
+            "tactile_width_overlap": 0.0,
+            "risk_level": "R0",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  31.05142116546631,
+                  256.1081008911133
+                ],
+                "area": 3198.799257681094,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.5157843232154846,
+            "xyxy": [
+              606.0362548828125,
+              228.15476989746094,
+              623.4552612304688,
+              265.1055908203125
+            ],
+            "track_id": 5,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  614.7457580566406,
+                  246.63018035888672
+                ],
+                "area": 643.6465842062607,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 9,
+            "class_name": "traffic light",
+            "confidence": 0.5001121759414673,
+            "xyxy": [
+              485.5450134277344,
+              129.89328002929688,
+              497.5653381347656,
+              159.51617431640625
+            ],
+            "track_id": 6,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  491.55517578125,
+                  144.70472717285156
+                ],
+                "area": 356.0768080931157,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 9,
+            "class_name": "traffic light",
+            "confidence": 0.49685972929000854,
+            "xyxy": [
+              385.94927978515625,
+              133.2887725830078,
+              398.33502197265625,
+              161.7139129638672
+            ],
+            "track_id": 7,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  392.14215087890625,
+                  147.5013427734375
+                ],
+                "area": 352.0664604008198,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.4578145742416382,
+            "xyxy": [
+              586.6492309570312,
+              215.4776153564453,
+              602.9019775390625,
+              258.39642333984375
+            ],
+            "track_id": 8,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  594.7756042480469,
+                  236.93701934814453
+                ],
+                "area": 697.5485097570345,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.35409748554229736,
+            "xyxy": [
+              79.10245513916016,
+              233.3157958984375,
+              91.98383331298828,
+              268.3065185546875
+            ],
+            "track_id": 9,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  85.54314422607422,
+                  250.8111572265625
+                ],
+                "area": 450.728731110692,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 9,
+            "class_name": "traffic light",
+            "confidence": 0.3307342827320099,
+            "xyxy": [
+              504.89886474609375,
+              170.96490478515625,
+              520.0719604492188,
+              193.8042449951172
+            ],
+            "track_id": 10,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  512.4854125976562,
+                  182.38457489013672
+                ],
+                "area": 346.54349480196834,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          }
+        ]
+      },
+      "scene": {
+        "direction": "straight",
+        "tactile_state": "unknown",
+        "centerline": [
+          [
+            642.0,
+            272
+          ],
+          [
+            641.5,
+            273
+          ],
+          [
+            643.5,
+            274
+          ]
+        ],
+        "events": [
+          {
+            "schema_version": "0.1",
+            "event_id": "50fb4cc364024ec08a98aadc3e362fa4:frame_000000:obstacle_relation_unknown:1",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:38.677522+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.9144982099533081,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 1,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 1
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "50fb4cc364024ec08a98aadc3e362fa4:frame_000000:obstacle_relation_unknown:5",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:38.677522+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.5157843232154846,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 5,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 5
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "50fb4cc364024ec08a98aadc3e362fa4:frame_000000:obstacle_relation_unknown:6",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:38.677522+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.5001121759414673,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 6,
+              "object_type": "traffic light",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 6
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "50fb4cc364024ec08a98aadc3e362fa4:frame_000000:obstacle_relation_unknown:7",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:38.677522+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.49685972929000854,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 7,
+              "object_type": "traffic light",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 7
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "50fb4cc364024ec08a98aadc3e362fa4:frame_000000:obstacle_relation_unknown:8",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:38.677522+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.4578145742416382,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 8,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 8
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "50fb4cc364024ec08a98aadc3e362fa4:frame_000000:obstacle_relation_unknown:9",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:38.677522+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.35409748554229736,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 9,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 9
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "50fb4cc364024ec08a98aadc3e362fa4:frame_000000:obstacle_relation_unknown:10",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:38.677522+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.3307342827320099,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 10,
+              "object_type": "traffic light",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 10
+          }
+        ],
+        "components": [
+          103
+        ],
+        "contour_count": 1,
+        "motion_unreliable": false,
+        "tactile": {
+          "tactile_detected": true,
+          "tactile_state": "unknown",
+          "visible_direction": "straight",
+          "confidence": 0.2954835593700409,
+          "requires_confirmation": true,
+          "state_changed": false
+        }
+      },
+      "crosswalk": {
+        "endpoints_px": [
+          [
+            495.7595958709717,
+            304.3843925893307
+          ],
+          [
+            30.79152962565422,
+            603.0184546709061
+          ]
+        ],
+        "region_status": "estimated",
+        "estimated_region_px": [
+          [
+            456.3395690917969,
+            304.3843994140625
+          ],
+          [
+            535.1795654296875,
+            304.3843994140625
+          ],
+          [
+            188.47152709960938,
+            603.0184326171875
+          ],
+          [
+            -126.88847351074219,
+            603.0184326171875
+          ]
+        ],
+        "events": [
+          {
+            "source": "crosswalk_fusion",
+            "frame_id": 0,
+            "timestamp_ms": null,
+            "event_type": "possible_object_on_crosswalk",
+            "status": "uncertain",
+            "track_id": 1,
+            "class_name": "car",
+            "confidence": 0.9144982099533081,
+            "foot_overlap": 0.143
+          }
+        ]
+      }
+    }
+  },
+  "possible_person_on_crosswalk": {
+    "image": "sam_IMG_1490.jpg",
+    "record": {
+      "frame": 0,
+      "timestamp_ms": null,
+      "tactile": {
+        "task": "segment",
+        "count": 0,
+        "elapsed_ms": 30.1,
+        "detections": []
+      },
+      "obstacle": {
+        "task": "detect",
+        "count": 20,
+        "elapsed_ms": 23.4,
+        "detections": [
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.8604307770729065,
+            "xyxy": [
+              0.3032152056694031,
+              379.1370544433594,
+              150.87567138671875,
+              557.578125
+            ],
+            "track_id": 1,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  75.58944329619408,
+                  468.3575897216797
+                ],
+                "area": 26868.310277289303,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.8059988617897034,
+            "xyxy": [
+              473.1976318359375,
+              312.8799133300781,
+              505.3917541503906,
+              403.60931396484375
+            ],
+            "track_id": 2,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  489.29469299316406,
+                  358.24461364746094
+                ],
+                "area": 2920.9534215526655,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.8054516315460205,
+            "xyxy": [
+              4.777582168579102,
+              302.1169738769531,
+              100.90235900878906,
+              350.7738037109375
+            ],
+            "track_id": 3,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  52.83997058868408,
+                  326.4453887939453
+                ],
+                "area": 4677.126909543818,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.7937837839126587,
+            "xyxy": [
+              506.5967712402344,
+              323.07403564453125,
+              610.2442626953125,
+              361.98358154296875
+            ],
+            "track_id": 4,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  558.4205169677734,
+                  342.52880859375
+                ],
+                "area": 4032.876826029271,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.7717530131340027,
+            "xyxy": [
+              312.1852722167969,
+              304.07281494140625,
+              354.99188232421875,
+              422.89617919921875
+            ],
+            "track_id": 5,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  333.5885772705078,
+                  363.4844970703125
+                ],
+                "area": 5086.425425436348,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.7518125772476196,
+            "xyxy": [
+              396.0365905761719,
+              307.8912048339844,
+              419.8887939453125,
+              383.5420227050781
+            ],
+            "track_id": 6,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  407.9626922607422,
+                  345.71661376953125
+                ],
+                "area": 1804.4386929031461,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.6378493309020996,
+            "xyxy": [
+              369.11822509765625,
+              307.6136474609375,
+              397.55487060546875,
+              384.09765625
+            ],
+            "track_id": 7,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  383.3365478515625,
+                  345.85565185546875
+                ],
+                "area": 2174.948644950986,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.5778740644454956,
+            "xyxy": [
+              156.7964324951172,
+              307.72967529296875,
+              192.52908325195312,
+              329.7544250488281
+            ],
+            "track_id": 8,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  174.66275787353516,
+                  318.74205017089844
+                ],
+                "area": 787.0026910328306,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.5571322441101074,
+            "xyxy": [
+              680.1182861328125,
+              335.4326171875,
+              722.0816650390625,
+              364.0064697265625
+            ],
+            "track_id": 9,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  701.0999755859375,
+                  349.71954345703125
+                ],
+                "area": 1199.0554009079933,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.5392347574234009,
+            "xyxy": [
+              108.68573760986328,
+              301.69012451171875,
+              151.29139709472656,
+              334.19171142578125
+            ],
+            "track_id": 10,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  129.98856735229492,
+                  317.94091796875
+                ],
+                "area": 1384.7515447782353,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 9,
+            "class_name": "traffic light",
+            "confidence": 0.5369855165481567,
+            "xyxy": [
+              232.53805541992188,
+              216.56103515625,
+              244.87046813964844,
+              244.7085418701172
+            ],
+            "track_id": 11,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  238.70426177978516,
+                  230.6347885131836
+                ],
+                "area": 347.1266698266845,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.5176427960395813,
+            "xyxy": [
+              272.5285339355469,
+              320.6799011230469,
+              313.75634765625,
+              348.0030212402344
+            ],
+            "track_id": 12,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  293.14244079589844,
+                  334.3414611816406
+                ],
+                "area": 1126.4725064598024,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 9,
+            "class_name": "traffic light",
+            "confidence": 0.48185843229293823,
+            "xyxy": [
+              521.51904296875,
+              201.24610900878906,
+              542.4063720703125,
+              236.70608520507812
+            ],
+            "track_id": 13,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  531.9627075195312,
+                  218.9760971069336
+                ],
+                "area": 740.6641927454621,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.42300155758857727,
+            "xyxy": [
+              137.45469665527344,
+              309.8550720214844,
+              168.5712432861328,
+              362.5019226074219
+            ],
+            "track_id": 14,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  153.01296997070312,
+                  336.1784973144531
+                ],
+                "area": 1638.1881812252104,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.4212764799594879,
+            "xyxy": [
+              419.3779296875,
+              316.5863342285156,
+              437.371337890625,
+              365.20098876953125
+            ],
+            "track_id": 15,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  428.3746337890625,
+                  340.89366149902344
+                ],
+                "area": 874.7433238103986,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.40466946363449097,
+            "xyxy": [
+              457.2994079589844,
+              318.095947265625,
+              476.2356872558594,
+              379.8514404296875
+            ],
+            "track_id": 16,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  466.7675476074219,
+                  348.97369384765625
+                ],
+                "area": 1169.4192666709423,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.400088906288147,
+            "xyxy": [
+              858.6145629882812,
+              329.55181884765625,
+              875.7386474609375,
+              371.73394775390625
+            ],
+            "track_id": 17,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  867.1766052246094,
+                  350.64288330078125
+                ],
+                "area": 722.3303386271,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.3335525095462799,
+            "xyxy": [
+              653.7714233398438,
+              331.2720947265625,
+              715.4458618164062,
+              359.6667175292969
+            ],
+            "track_id": 18,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  684.608642578125,
+                  345.4694061279297
+                ],
+                "area": 1751.2224171124399,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 0,
+            "class_name": "person",
+            "confidence": 0.3255857527256012,
+            "xyxy": [
+              352.5664978027344,
+              310.5275573730469,
+              370.2524719238281,
+              371.59539794921875
+            ],
+            "track_id": 19,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  361.40948486328125,
+                  341.0614776611328
+                ],
+                "area": 1080.0442480612546,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          },
+          {
+            "class_id": 2,
+            "class_name": "car",
+            "confidence": 0.2547055184841156,
+            "xyxy": [
+              503.5912170410156,
+              331.5787353515625,
+              536.7316284179688,
+              359.5801086425781
+            ],
+            "track_id": 20,
+            "occupancy": "unknown",
+            "tactile_width_overlap": null,
+            "risk_level": "UNKNOWN",
+            "motion_trend": "unknown",
+            "history": [
+              {
+                "center": [
+                  520.1614227294922,
+                  345.5794219970703
+                ],
+                "area": 927.9770299838856,
+                "timestamp_ms": null
+              }
+            ],
+            "occupied_frames": 0
+          }
+        ]
+      },
+      "scene": {
+        "direction": "unknown",
+        "tactile_state": "unknown",
+        "centerline": [],
+        "events": [
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:1",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.8604307770729065,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 1,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 1
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:2",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.8059988617897034,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 2,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 2
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:3",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.8054516315460205,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 3,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 3
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:4",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.7937837839126587,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 4,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 4
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:5",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.7717530131340027,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 5,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 5
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:6",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.7518125772476196,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 6,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 6
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:7",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.6378493309020996,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 7,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 7
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:8",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.5778740644454956,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 8,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 8
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:9",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.5571322441101074,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 9,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 9
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:10",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.5392347574234009,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 10,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 10
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:11",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.5369855165481567,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 11,
+              "object_type": "traffic light",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 11
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:12",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.5176427960395813,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 12,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 12
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:13",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.48185843229293823,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 13,
+              "object_type": "traffic light",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 13
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:14",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.42300155758857727,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 14,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 14
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:15",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.4212764799594879,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 15,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 15
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:16",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.40466946363449097,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 16,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 16
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:17",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.400088906288147,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 17,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 17
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:18",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.3335525095462799,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 18,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 18
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:19",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.3255857527256012,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 19,
+              "object_type": "person",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 19
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:obstacle_relation_unknown:20",
+            "frame_id": "frame_000000",
+            "source": "occupancy",
+            "event_type": "obstacle_relation_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": 0.2547055184841156,
+            "status": "uncertain",
+            "message": "障碍物与盲道关系无法确认",
+            "details": {
+              "track_id": 20,
+              "object_type": "car",
+              "occupancy": "unknown",
+              "motion_trend": "unknown",
+              "timestamp_ms": null
+            },
+            "type": "obstacle_relation_unknown",
+            "level": "UNKNOWN",
+            "track_id": 20
+          },
+          {
+            "schema_version": "0.1",
+            "event_id": "88c60a8df5e9474eafb3f07060e783a9:frame_000000:tactile_visibility_unknown:None",
+            "frame_id": "frame_000000",
+            "source": "tactile",
+            "event_type": "tactile_visibility_unknown",
+            "observed_at": "2026-12-01T19:54:39.001493+08:00",
+            "risk_level": "UNKNOWN",
+            "confidence": null,
+            "status": "uncertain",
+            "message": "当前无法确认盲道是否在视野内",
+            "details": {
+              "timestamp_ms": null
+            },
+            "type": "tactile_visibility_unknown",
+            "level": "UNKNOWN"
+          }
+        ],
+        "components": [],
+        "contour_count": 0,
+        "motion_unreliable": false,
+        "tactile": {
+          "tactile_detected": false,
+          "tactile_state": "unknown",
+          "visible_direction": "unknown",
+          "confidence": null,
+          "requires_confirmation": true,
+          "state_changed": false
+        }
+      },
+      "crosswalk": {
+        "endpoints_px": [
+          [
+            437.75506567955017,
+            386.5480633378029
+          ],
+          [
+            486.2922134399414,
+            657.3664616346359
+          ]
+        ],
+        "region_status": "estimated",
+        "estimated_region_px": [
+          [
+            398.3350524902344,
+            386.5480651855469
+          ],
+          [
+            477.1750793457031,
+            386.5480651855469
+          ],
+          [
+            643.9722290039062,
+            657.366455078125
+          ],
+          [
+            328.6122131347656,
+            657.366455078125
+          ]
+        ],
+        "events": [
+          {
+            "source": "crosswalk_fusion",
+            "frame_id": 0,
+            "timestamp_ms": null,
+            "event_type": "possible_person_on_crosswalk",
+            "status": "uncertain",
+            "track_id": 2,
+            "class_name": "person",
+            "confidence": 0.8059988617897034,
+            "foot_overlap": 0.429
+          }
+        ]
+      }
+    }
+  }
+}

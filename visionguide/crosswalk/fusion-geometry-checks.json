@@ -1,0 +1,88 @@
+{
+  "heon_IMG_1681.JPG": {
+    "endpoints_px": [
+      [
+        494.9320614337921,
+        299.77828547358513
+      ],
+      [
+        23.963920176029205,
+        597.00759100914
+      ]
+    ],
+    "unknown_reason": null,
+    "region_status": "estimated",
+    "estimated_region_px": [
+      [
+        455.5120544433594,
+        299.7782897949219
+      ],
+      [
+        534.35205078125,
+        299.7782897949219
+      ],
+      [
+        181.6439208984375,
+        597.007568359375
+      ],
+      [
+        -133.71607971191406,
+        597.007568359375
+      ]
+    ],
+    "events": [
+      {
+        "source": "crosswalk_fusion",
+        "frame_id": 0,
+        "timestamp_ms": null,
+        "event_type": "possible_object_on_crosswalk",
+        "status": "uncertain",
+        "track_id": 1,
+        "class_name": "car",
+        "detection_index": 0,
+        "confidence": 0.9144982099533081,
+        "foot_overlap": 0.311
+      }
+    ]
+  },
+  "sam_IMG_1490.jpg": {
+    "endpoints_px": [
+      [
+        437.302268743515,
+        387.0052592754364
+      ],
+      [
+        484.57438373565674,
+        654.6859815716743
+      ]
+    ],
+    "unknown_reason": null,
+    "region_status": "estimated",
+    "estimated_region_px": [
+      [
+        397.88226318359375,
+        387.0052490234375
+      ],
+      [
+        476.7222900390625,
+        387.0052490234375
+      ],
+      [
+        642.25439453125,
+        654.6859741210938
+      ],
+      [
+        326.8943786621094,
+        654.6859741210938
+      ]
+    ],
+    "events": []
+  },
+  "uniform": {
+    "endpoints_px": null,
+    "unknown_reason": "uniform_frame",
+    "region_status": "unknown",
+    "estimated_region_px": null,
+    "events": []
+  }
+}

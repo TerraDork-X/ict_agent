@@ -1,0 +1,55 @@
+{
+  "validation": {
+    "0": {
+      "images": 864,
+      "mean_endpoint_px": 46.11540682209576,
+      "start_mean_px": 34.50997156642362,
+      "end_mean_px": 57.7208420777679,
+      "mean_angle_deg": 6.8506814028078376,
+      "angle_images": 864,
+      "both_endpoints_within_50px": 0.4895833333333333,
+      "both_endpoints_within_100px": 0.8344907407407407
+    },
+    "0.25": {
+      "images": 864,
+      "mean_endpoint_px": 44.62710975845883,
+      "start_mean_px": 32.945731362424354,
+      "end_mean_px": 56.308488154493304,
+      "mean_angle_deg": 6.584805943388352,
+      "angle_images": 864,
+      "both_endpoints_within_50px": 0.5162037037037037,
+      "both_endpoints_within_100px": 0.8425925925925926
+    },
+    "0.5": {
+      "images": 864,
+      "mean_endpoint_px": 44.27852279892607,
+      "start_mean_px": 32.5232603424708,
+      "end_mean_px": 56.03378525538134,
+      "mean_angle_deg": 6.526758893037265,
+      "angle_images": 864,
+      "both_endpoints_within_50px": 0.5335648148148148,
+      "both_endpoints_within_100px": 0.8483796296296297
+    }
+  },
+  "flip_weight": 0.5,
+  "test_unmodified": {
+    "images": 739,
+    "mean_endpoint_px": 46.76619306481661,
+    "start_mean_px": 34.97089050556439,
+    "end_mean_px": 58.56149562406885,
+    "mean_angle_deg": 6.870502663584918,
+    "angle_images": 739,
+    "both_endpoints_within_50px": 0.496617050067659,
+    "both_endpoints_within_100px": 0.8186738836265224
+  },
+  "test_selected": {
+    "images": 739,
+    "mean_endpoint_px": 43.96763299303739,
+    "start_mean_px": 32.65389833300041,
+    "end_mean_px": 55.28136765307436,
+    "mean_angle_deg": 6.426946498665624,
+    "angle_images": 739,
+    "both_endpoints_within_50px": 0.5209742895805142,
+    "both_endpoints_within_100px": 0.8430311231393776
+  }
+}

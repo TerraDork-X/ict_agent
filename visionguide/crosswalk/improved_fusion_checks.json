@@ -1,0 +1,38 @@
+{
+  "object": {
+    "image": "heon_IMG_1681.JPG",
+    "events": [
+      {
+        "source": "crosswalk_fusion",
+        "frame_id": 0,
+        "timestamp_ms": null,
+        "event_type": "possible_object_on_crosswalk",
+        "status": "uncertain",
+        "track_id": 1,
+        "class_name": "car",
+        "confidence": 0.9144982099533081,
+        "foot_overlap": 0.286
+      }
+    ]
+  },
+  "person": {
+    "image": "sam_IMG_1490.jpg",
+    "events": [
+      {
+        "source": "crosswalk_fusion",
+        "frame_id": 0,
+        "timestamp_ms": null,
+        "event_type": "possible_person_on_crosswalk",
+        "status": "uncertain",
+        "track_id": 2,
+        "class_name": "person",
+        "confidence": 0.8059988617897034,
+        "foot_overlap": 0.429
+      }
+    ]
+  },
+  "video": {
+    "frames": 20,
+    "decoded_output_frames": 20
+  }
+}

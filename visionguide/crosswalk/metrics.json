@@ -1,0 +1,271 @@
+{
+  "feature_device": "cpu",
+  "baseline_validation": {
+    "images": 864,
+    "mean_endpoint_px": 51.353231966502385,
+    "start_mean_px": 42.3477710516222,
+    "end_mean_px": 60.358692881382574,
+    "mean_angle_deg": 7.032848015678391,
+    "angle_images": 864
+  },
+  "baseline_test": {
+    "images": 739,
+    "mean_endpoint_px": 51.56723828940824,
+    "start_mean_px": 41.4463238618362,
+    "end_mean_px": 61.688152716980284,
+    "mean_angle_deg": 6.89354235727909,
+    "angle_images": 739
+  },
+  "runs": [
+    {
+      "seed": 11,
+      "learning_rate": 0.0001,
+      "best_epoch": 8,
+      "epochs": [
+        {
+          "epoch": 1,
+          "images": 864,
+          "mean_endpoint_px": 48.11333549134101,
+          "start_mean_px": 37.205943680776684,
+          "end_mean_px": 59.02072730190533,
+          "mean_angle_deg": 7.0098996608771476,
+          "angle_images": 864
+        },
+        {
+          "epoch": 2,
+          "images": 864,
+          "mean_endpoint_px": 47.479640028613865,
+          "start_mean_px": 36.2428635189383,
+          "end_mean_px": 58.71641653828943,
+          "mean_angle_deg": 7.003633630427235,
+          "angle_images": 864
+        },
+        {
+          "epoch": 3,
+          "images": 864,
+          "mean_endpoint_px": 47.22182788244825,
+          "start_mean_px": 35.84516788369871,
+          "end_mean_px": 58.5984878811978,
+          "mean_angle_deg": 6.993972382167207,
+          "angle_images": 864
+        },
+        {
+          "epoch": 4,
+          "images": 864,
+          "mean_endpoint_px": 47.204911449113624,
+          "start_mean_px": 35.61065559469435,
+          "end_mean_px": 58.79916730353289,
+          "mean_angle_deg": 6.989874811996535,
+          "angle_images": 864
+        },
+        {
+          "epoch": 5,
+          "images": 864,
+          "mean_endpoint_px": 46.88302455180898,
+          "start_mean_px": 35.39684799350247,
+          "end_mean_px": 58.36920111011548,
+          "mean_angle_deg": 6.977313650671994,
+          "angle_images": 864
+        },
+        {
+          "epoch": 6,
+          "images": 864,
+          "mean_endpoint_px": 46.844248779119546,
+          "start_mean_px": 35.32301324807191,
+          "end_mean_px": 58.36548431016718,
+          "mean_angle_deg": 6.9763349027590715,
+          "angle_images": 864
+        },
+        {
+          "epoch": 7,
+          "images": 864,
+          "mean_endpoint_px": 46.74428362723039,
+          "start_mean_px": 35.12577224939814,
+          "end_mean_px": 58.362795005062644,
+          "mean_angle_deg": 6.958682677370826,
+          "angle_images": 864
+        },
+        {
+          "epoch": 8,
+          "images": 864,
+          "mean_endpoint_px": 46.70573653661549,
+          "start_mean_px": 35.09088298420805,
+          "end_mean_px": 58.32059008902292,
+          "mean_angle_deg": 6.966077016042302,
+          "angle_images": 864
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "learning_rate": 0.0003,
+      "best_epoch": 6,
+      "epochs": [
+        {
+          "epoch": 1,
+          "images": 864,
+          "mean_endpoint_px": 47.56565770282145,
+          "start_mean_px": 35.84212624623017,
+          "end_mean_px": 59.289189159412715,
+          "mean_angle_deg": 7.040451614856317,
+          "angle_images": 864
+        },
+        {
+          "epoch": 2,
+          "images": 864,
+          "mean_endpoint_px": 47.00903129102445,
+          "start_mean_px": 35.406447369275696,
+          "end_mean_px": 58.611615212773216,
+          "mean_angle_deg": 6.9727943516036,
+          "angle_images": 864
+        },
+        {
+          "epoch": 3,
+          "images": 864,
+          "mean_endpoint_px": 46.71247277649712,
+          "start_mean_px": 35.10452307255218,
+          "end_mean_px": 58.320422480442055,
+          "mean_angle_deg": 6.970211828742545,
+          "angle_images": 864
+        },
+        {
+          "epoch": 4,
+          "images": 864,
+          "mean_endpoint_px": 46.801026825739754,
+          "start_mean_px": 34.918782070793,
+          "end_mean_px": 58.68327158068652,
+          "mean_angle_deg": 6.969307811314392,
+          "angle_images": 864
+        },
+        {
+          "epoch": 5,
+          "images": 864,
+          "mean_endpoint_px": 46.73192315006483,
+          "start_mean_px": 35.11686904025807,
+          "end_mean_px": 58.34697725987162,
+          "mean_angle_deg": 6.975150115095575,
+          "angle_images": 864
+        },
+        {
+          "epoch": 6,
+          "images": 864,
+          "mean_endpoint_px": 46.46866242807197,
+          "start_mean_px": 34.67700499444691,
+          "end_mean_px": 58.26031986169705,
+          "mean_angle_deg": 6.934950951603395,
+          "angle_images": 864
+        },
+        {
+          "epoch": 7,
+          "images": 864,
+          "mean_endpoint_px": 46.55554200788194,
+          "start_mean_px": 34.89928520522157,
+          "end_mean_px": 58.21179881054234,
+          "mean_angle_deg": 6.980885427612129,
+          "angle_images": 864
+        },
+        {
+          "epoch": 8,
+          "images": 864,
+          "mean_endpoint_px": 46.473196801034796,
+          "start_mean_px": 34.41854218338315,
+          "end_mean_px": 58.527851418686446,
+          "mean_angle_deg": 6.952602632275256,
+          "angle_images": 864
+        }
+      ]
+    },
+    {
+      "seed": 33,
+      "learning_rate": 0.001,
+      "best_epoch": 6,
+      "epochs": [
+        {
+          "epoch": 1,
+          "images": 864,
+          "mean_endpoint_px": 47.631728914153975,
+          "start_mean_px": 35.93307826298303,
+          "end_mean_px": 59.330379565324925,
+          "mean_angle_deg": 7.135803761508464,
+          "angle_images": 864
+        },
+        {
+          "epoch": 2,
+          "images": 864,
+          "mean_endpoint_px": 47.102828955693695,
+          "start_mean_px": 35.58088249654969,
+          "end_mean_px": 58.62477541483769,
+          "mean_angle_deg": 7.043702338921881,
+          "angle_images": 864
+        },
+        {
+          "epoch": 3,
+          "images": 864,
+          "mean_endpoint_px": 47.18968835488234,
+          "start_mean_px": 35.46735452684975,
+          "end_mean_px": 58.912022182914924,
+          "mean_angle_deg": 6.929319302519195,
+          "angle_images": 864
+        },
+        {
+          "epoch": 4,
+          "images": 864,
+          "mean_endpoint_px": 46.48033211331975,
+          "start_mean_px": 34.77256437321599,
+          "end_mean_px": 58.188099853423495,
+          "mean_angle_deg": 7.03056039549259,
+          "angle_images": 864
+        },
+        {
+          "epoch": 5,
+          "images": 864,
+          "mean_endpoint_px": 47.597567492903835,
+          "start_mean_px": 36.2882504224259,
+          "end_mean_px": 58.90688456338179,
+          "mean_angle_deg": 7.077315424212582,
+          "angle_images": 864
+        },
+        {
+          "epoch": 6,
+          "images": 864,
+          "mean_endpoint_px": 46.11540724735619,
+          "start_mean_px": 34.50997230083613,
+          "end_mean_px": 57.720842193876244,
+          "mean_angle_deg": 6.850681603877839,
+          "angle_images": 864
+        },
+        {
+          "epoch": 7,
+          "images": 864,
+          "mean_endpoint_px": 47.4212777583955,
+          "start_mean_px": 35.71757393869917,
+          "end_mean_px": 59.12498157809182,
+          "mean_angle_deg": 6.862394021999639,
+          "angle_images": 864
+        },
+        {
+          "epoch": 8,
+          "images": 864,
+          "mean_endpoint_px": 46.97927450919797,
+          "start_mean_px": 35.362582523315005,
+          "end_mean_px": 58.59596649508093,
+          "mean_angle_deg": 7.016041812984749,
+          "angle_images": 864
+        }
+      ]
+    }
+  ],
+  "selected": {
+    "seed": 33,
+    "lr": 0.001,
+    "epoch": 6
+  },
+  "selected_test": {
+    "images": 739,
+    "mean_endpoint_px": 46.76619168266507,
+    "start_mean_px": 34.97088955037421,
+    "end_mean_px": 58.56149381495591,
+    "mean_angle_deg": 6.870502175557655,
+    "angle_images": 739
+  }
+}

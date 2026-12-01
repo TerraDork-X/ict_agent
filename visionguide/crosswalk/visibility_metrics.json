@@ -1,0 +1,32 @@
+{
+  "all": {
+    "images": 739,
+    "mean_endpoint_px": 43.213202517904094,
+    "start_mean_px": 32.411655872616464,
+    "end_mean_px": 54.01474916319171,
+    "mean_angle_deg": 6.410043512636842,
+    "angle_images": 739,
+    "both_endpoints_within_50px": 0.543978349120433,
+    "both_endpoints_within_100px": 0.8443843031123139
+  },
+  "blocked": {
+    "images": 145,
+    "mean_endpoint_px": 56.33705102992233,
+    "start_mean_px": 48.42309397708603,
+    "end_mean_px": 64.2510080827586,
+    "mean_angle_deg": 8.011755715889084,
+    "angle_images": 145,
+    "both_endpoints_within_50px": 0.3931034482758621,
+    "both_endpoints_within_100px": 0.7586206896551724
+  },
+  "not_blocked": {
+    "images": 594,
+    "mean_endpoint_px": 40.00956946362355,
+    "start_mean_px": 28.50313983701362,
+    "end_mean_px": 51.51599909023347,
+    "mean_angle_deg": 6.019053159991093,
+    "angle_images": 594,
+    "both_endpoints_within_50px": 0.5808080808080808,
+    "both_endpoints_within_100px": 0.8653198653198653
+  }
+}
