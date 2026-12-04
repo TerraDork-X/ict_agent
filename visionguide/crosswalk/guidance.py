@@ -43,6 +43,7 @@ def camera_edge(polygon, shape):
 
 class Guidance:
     def __init__(self, forward_camera=False):
+        self.last_occlusion_ms = None
         self.tracks = {}
         self.occupancy = {}
         self.forward_camera = forward_camera
@@ -103,12 +104,19 @@ class Guidance:
         self.tracks = current
         return states
 
-    def update(self, events, polygon, shape, timestamp_ms, unstable=False, observations=()):
+    def visibility_limited(self, evidence, now):
+        if evidence is not None and evidence['covered_fraction'] >= .5:
+            self.last_occlusion_ms = now
+            return True
+        return (evidence is not None and now is not None and self.last_occlusion_ms is not None
+                and 0 <= now - self.last_occlusion_ms < 500)
+
+    def update(self, events, polygon, shape, timestamp_ms, unstable=False, observations=(), limited=False, uncertain=False):
         ordered = sorted(events, key=lambda e: (-obstacle_cue(e)[0], -e['foot_overlap'], e['detection_index']))
         for order, event in enumerate(ordered, 1):
             event['announcement_order'] = order
         edge = None
-        if self.forward_camera and not unstable and timestamp_ms is not None:
+        if self.forward_camera and not limited and not uncertain and not unstable and timestamp_ms is not None:
             edge = camera_edge(polygon, shape)
         if edge != self.edge:
             self.edge = edge
@@ -146,6 +154,13 @@ class Guidance:
             key = obstacle_cue(ordered[0])[1] if ordered else 'object'
             cue = rank, f'{key}_{edge}_blocked', (
                 f'{prefix}画面接近估计{side}边界，{inward}侧回中区域可能有障碍。')
+        if limited:
+            rank, key, prefix = obstacle_cue(ordered[0]) if ordered else (0, 'visibility', '')
+            cue = rank, key + '_occluded', prefix + '斑马线区域疑似被遮挡，方向暂时无法确认。'
+        if uncertain and not limited:
+            rank, key, _ = obstacle_cue(ordered[0]) if ordered else (0, 'visibility', '')
+            prefix = '画面中检测到障碍物。' if ordered else ''
+            cue = rank, key + '_uncertain', prefix + '斑马线定位不稳定，方向暂时无法确认。'
         result = {'camera_edge': edge, 'inward_blocker_indices': [b['detection_index'] for b in blockers],
                   'announcement': None}
         if cue is None:
@@ -153,7 +168,7 @@ class Guidance:
         rank, key, message = cue
         now = 0 if timestamp_ms is None else timestamp_ms
         delay = 4000 if key == self.last_key else 1500
-        if rank > self.last_rank or (blockers and not self.last_conflict) or now - self.last_ms >= delay:
+        if ((limited or uncertain) and not (self.last_key or '').endswith(('_occluded', '_uncertain'))) or rank > self.last_rank or (blockers and not self.last_conflict) or now - self.last_ms >= delay:
             self.last_conflict = bool(blockers)
             self.last_key, self.last_rank, self.last_ms = key, rank, now
             result['announcement'] = {'kind': key, 'text': message, 'timestamp_ms': timestamp_ms}

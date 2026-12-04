@@ -18,7 +18,8 @@ from spatial import corrected_endpoints
 ROOT = Path(__file__).resolve().parent
 
 
-def locate(model, frame, flip_weight):
+def locate_with_disagreement(model, frame, flip_weight):
+    disagreement = None
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     resized = image.resize((768, 576), Image.Resampling.BILINEAR)
     batch = torch.from_numpy(np.array(resized, dtype=np.float32)).permute(2, 0, 1).unsqueeze(0)
@@ -27,9 +28,17 @@ def locate(model, frame, flip_weight):
         if flip_weight:
             mirror = corrected_endpoints(model, model.features(batch.flip(-1)))
             mirror[:, ::2] = 1 - mirror[:, ::2]
+            height, width = frame.shape[:2]
+            delta = (result - mirror)[0].reshape(2, 2).numpy() * [width, height]
+            disagreement = float(np.linalg.norm(delta, axis=1).max() / math.hypot(width, height))
             result = result.lerp(mirror, flip_weight)
     height, width = frame.shape[:2]
-    return (result[0].numpy().reshape(2, 2) * [width, height]).tolist()
+    return (result[0].numpy().reshape(2, 2) * [width, height]).tolist(), disagreement
+
+
+def locate(model, frame, flip_weight):
+    points, _ = locate_with_disagreement(model, frame, flip_weight)
+    return points
 
 
 def corridor(points, shape, far_ratio=.045, near_ratio=.18):
@@ -79,6 +88,31 @@ def crossing_observations(polygon, detections, frame_id, timestamp_ms):
     return events
 
 
+def occlusion_evidence(polygon, detections, shape):
+    """Fraction of visible estimated corridor covered by the union of 03 boxes."""
+    if polygon is None:
+        return None
+    height, width = shape[:2]
+    region = np.zeros((height, width), np.uint8)
+    cv2.fillConvexPoly(region, np.rint(polygon).astype(np.int32), 1)
+    total = cv2.countNonZero(region)
+    if total == 0:
+        return None
+    covered = np.zeros_like(region)
+    classes = set()
+    for item in detections:
+        box = np.asarray(item['xyxy'])
+        if not np.isfinite(box).all():
+            continue
+        x1,y1 = np.maximum(np.floor(box[:2]), 0).astype(int)
+        x2,y2 = np.minimum(np.ceil(box[2:]), [width,height]).astype(int)
+        if x2 > x1 and y2 > y1 and region[y1:y2,x1:x2].any():
+            covered[y1:y2,x1:x2] = 1
+            classes.add(item['class_name'])
+    return {'covered_fraction': cv2.countNonZero(covered & region) / total,
+            'classes': sorted(classes)}
+
+
 def crossing_candidates(polygon, detections, frame_id, timestamp_ms):
     return [e for e in crossing_observations(polygon, detections, frame_id, timestamp_ms) if e['inside']]
 
@@ -87,11 +121,15 @@ def analyze(session, model, frame, flip_weight, timestamp_ms, ratios, guidance=N
     record, plots = session.process(frame, timestamp_ms, plot=True)
     # A uniform frame carries no spatial information for endpoint regression.
     uniform = all(channel.min() == channel.max() for channel in cv2.split(frame))
-    points = None if uniform else locate(model, frame, flip_weight)
+    points, disagreement = (None, None) if uniform else locate_with_disagreement(model, frame, flip_weight)
     polygon = None if points is None else corridor(points, frame.shape, *ratios)
     guidance = guidance or Guidance()
     observations = crossing_observations(polygon, record['obstacle']['detections'], record['frame'], timestamp_ms)
-    unstable = record['scene']['motion_unreliable']
+    evidence = occlusion_evidence(polygon, record['obstacle']['detections'], frame.shape)
+    limited = guidance.visibility_limited(evidence, timestamp_ms)
+    threshold = getattr(model, 'disagreement_threshold', None)
+    uncertain = threshold is not None and disagreement is not None and disagreement >= threshold
+    unstable = record['scene']['motion_unreliable'] or limited or uncertain
     transitions = guidance.track(observations, frame.shape, timestamp_ms, unstable)
     events = [e for e in observations if e['inside'] or e.get('passage_state') == 'approaching']
     for event in events:
@@ -100,11 +138,13 @@ def analyze(session, model, frame, flip_weight, timestamp_ms, ratios, guidance=N
     record['crosswalk'] = {
         'endpoints_px': points,
         'unknown_reason': ('uniform_frame' if uniform else 'invalid_geometry') if polygon is None else None,
-        'region_status': 'estimated' if polygon is not None else 'unknown',
+        'region_status': ('limited_visibility' if limited else 'uncertain_geometry' if uncertain else 'estimated') if polygon is not None else 'unknown',
+        'occlusion': evidence,
+        'flip_disagreement_fraction': disagreement,
         'estimated_region_px': polygon.tolist() if polygon is not None else None,
         'events': events,
         'track_states': transitions,
-        'guidance': guidance.update(events, polygon, frame.shape, timestamp_ms, unstable, observations),
+        'guidance': guidance.update(events, polygon, frame.shape, timestamp_ms, unstable, observations, limited, uncertain),
 
     }
     overlay = frame.copy()
@@ -115,7 +155,11 @@ def analyze(session, model, frame, flip_weight, timestamp_ms, ratios, guidance=N
         cv2.addWeighted(tint, .25, overlay, .75, 0, overlay)
         cv2.polylines(overlay, [poly], True, (255, 190, 45), 2)
     line = np.asarray(points)
-    if polygon is not None:
+    if uncertain and not limited:
+        cv2.putText(overlay, "Uncertain geometry", (12,32), cv2.FONT_HERSHEY_SIMPLEX,.8,(0,120,255),2)
+    if limited:
+        cv2.putText(overlay, "Limited visibility", (12,32), cv2.FONT_HERSHEY_SIMPLEX,.8,(0,120,255),2)
+    if polygon is not None and not limited and not uncertain:
         height, width = frame.shape[:2]
         line = np.rint(np.clip(line, [0,0], [width-1,height-1])).astype(int)
         cv2.line(overlay, tuple(line[0]), tuple(line[1]), (0, 220, 255), 3)
@@ -146,6 +190,9 @@ def load_crosswalk(use_spatial=True):
         correction = ROOT / 'spatial-training' / 'correction.pt'
         if use_spatial and correction.is_file():
             model.spatial_correction = torch.load(correction, map_location='cpu', weights_only=True)
+            calibration = ROOT / 'disagreement_metrics.json'
+            if calibration.is_file():
+                model.disagreement_threshold = json.loads(calibration.read_text())['threshold_diagonal_fraction']
     return model, flip
 
 

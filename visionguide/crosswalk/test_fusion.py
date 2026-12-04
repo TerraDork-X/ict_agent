@@ -135,3 +135,25 @@ class FusionTest(unittest.TestCase):
             g.update([],p,(100,100),ms,False,[blocker])
         self.assertIsNone(g.update([],p,(100,100),2200)['announcement'])
         self.assertEqual(g.update([],p,(100,100),2600)['announcement']['kind'],'left')
+
+    def test_occlusion_union_and_release_delay(self):
+        from guidance import Guidance
+        from fusion import occlusion_evidence
+        p = corridor([[50,10],[50,95]], (100,100), .2,.2)
+        box = dict(xyxy=[0,0,99,99], class_name='bus')
+        evidence = occlusion_evidence(p,[box,box],(100,100))
+        self.assertEqual(evidence, dict(covered_fraction=1.,classes=['bus']))
+        g = Guidance(True)
+        self.assertTrue(g.visibility_limited(evidence,0))
+        self.assertTrue(g.visibility_limited(dict(covered_fraction=0),200))
+        self.assertFalse(g.visibility_limited(dict(covered_fraction=0),500))
+
+    def test_uncertain_geometry_blocks_edge_cue(self):
+        from guidance import Guidance
+        p = corridor([[58,10],[58,95]], (100,100), .1,.1)
+        g = Guidance(True)
+        g.update([],p,(100,100),0)
+        self.assertEqual(g.update([],p,(100,100),600)['announcement']['kind'],'left')
+        result = g.update([],p,(100,100),700,uncertain=True)
+        self.assertIsNone(result['camera_edge'])
+        self.assertIn('不稳定',result['announcement']['text'])

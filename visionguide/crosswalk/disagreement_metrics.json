@@ -1,0 +1,23 @@
+{
+  "threshold_diagonal_fraction": 0.058318820891174225,
+  "validation": {
+    "flagged": {
+      "images": 87,
+      "over_100px": 33
+    },
+    "other": {
+      "images": 777,
+      "over_100px": 85
+    }
+  },
+  "testing": {
+    "flagged": {
+      "images": 76,
+      "over_100px": 36
+    },
+    "other": {
+      "images": 663,
+      "over_100px": 69
+    }
+  }
+}
