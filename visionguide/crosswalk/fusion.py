@@ -14,6 +14,7 @@ from PIL import Image
 from crosswalk import load_model
 from guidance import Guidance, export_speech
 from spatial import corrected_endpoints
+from endpoint_bounds import constrain_endpoints
 
 ROOT = Path(__file__).resolve().parent
 
@@ -33,7 +34,11 @@ def locate_with_disagreement(model, frame, flip_weight):
             disagreement = float(np.linalg.norm(delta, axis=1).max() / math.hypot(width, height))
             result = result.lerp(mirror, flip_weight)
     height, width = frame.shape[:2]
-    return (result[0].numpy().reshape(2, 2) * [width, height]).tolist(), disagreement
+    points = result.numpy()
+    margin = getattr(model, 'endpoint_margin', None)
+    if margin is not None:
+        points = constrain_endpoints(points, np.array([[width, height]]), margin)
+    return (points.reshape(2, 2) * [width, height]).tolist(), disagreement
 
 
 def locate(model, frame, flip_weight):
@@ -190,6 +195,9 @@ def load_crosswalk(use_spatial=True):
         correction = ROOT / 'spatial-training' / 'correction.pt'
         if use_spatial and correction.is_file():
             model.spatial_correction = torch.load(correction, map_location='cpu', weights_only=True)
+            bounds = ROOT / 'bounds_metrics.json'
+            if bounds.is_file():
+                model.endpoint_margin = json.loads(bounds.read_text())['margin']
             calibration = ROOT / 'disagreement_metrics.json'
             if calibration.is_file():
                 model.disagreement_threshold = json.loads(calibration.read_text())['threshold_diagonal_fraction']

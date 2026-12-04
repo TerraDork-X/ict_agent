@@ -1,0 +1,163 @@
+{
+  "train_near_boundary_fraction": 0.9195601851851852,
+  "margin": 0.05,
+  "validation_trials": {
+    "0": {
+      "all": 41.73584138850221,
+      "blocked": 55.49667112918612,
+      "other": 37.83046474590098
+    },
+    "0.02": {
+      "all": 41.5863905190301,
+      "blocked": 55.379859160757675,
+      "other": 37.67175083021885
+    },
+    "0.05": {
+      "all": 41.240690660275945,
+      "blocked": 54.848064004124005,
+      "other": 37.37886553594462
+    },
+    "0.1": {
+      "all": 41.14681821261539,
+      "blocked": 55.38080128044664,
+      "other": 37.10715882783713
+    },
+    "0.2": {
+      "all": 41.08457159484782,
+      "blocked": 55.68356697488103,
+      "other": 36.94132030571507
+    }
+  },
+  "validation": {
+    "previous": {
+      "all": {
+        "images": 864,
+        "mean_endpoint_px": 42.29343188864341,
+        "start_mean_px": 29.281909330813754,
+        "end_mean_px": 55.30495444647307,
+        "mean_angle_deg": 6.653118671250178,
+        "angle_images": 864,
+        "both_endpoints_within_50px": 0.5428240740740741,
+        "both_endpoints_within_100px": 0.8634259259259259
+      },
+      "blocked": {
+        "images": 191,
+        "mean_endpoint_px": 55.87260849819317,
+        "start_mean_px": 38.75587487808204,
+        "end_mean_px": 72.98934211830431,
+        "mean_angle_deg": 8.67923018979785,
+        "angle_images": 191,
+        "both_endpoints_within_50px": 0.387434554973822,
+        "both_endpoints_within_100px": 0.774869109947644
+      },
+      "other": {
+        "images": 673,
+        "mean_endpoint_px": 38.439609106438354,
+        "start_mean_px": 26.593161307740584,
+        "end_mean_px": 50.286056905136135,
+        "mean_angle_deg": 6.078100394812429,
+        "angle_images": 673,
+        "both_endpoints_within_50px": 0.586924219910847,
+        "both_endpoints_within_100px": 0.888558692421991
+      }
+    },
+    "selected": {
+      "all": {
+        "images": 864,
+        "mean_endpoint_px": 41.240690660275945,
+        "start_mean_px": 29.281909330813754,
+        "end_mean_px": 53.19947198973814,
+        "mean_angle_deg": 6.670587727924471,
+        "angle_images": 864,
+        "both_endpoints_within_50px": 0.5532407407407407,
+        "both_endpoints_within_100px": 0.8645833333333334
+      },
+      "blocked": {
+        "images": 191,
+        "mean_endpoint_px": 54.848064004124005,
+        "start_mean_px": 38.75587487808204,
+        "end_mean_px": 70.94025313016598,
+        "mean_angle_deg": 8.598803275251337,
+        "angle_images": 191,
+        "both_endpoints_within_50px": 0.39267015706806285,
+        "both_endpoints_within_100px": 0.7801047120418848
+      },
+      "other": {
+        "images": 673,
+        "mean_endpoint_px": 37.37886553594462,
+        "start_mean_px": 26.593161307740584,
+        "end_mean_px": 48.164569764148666,
+        "mean_angle_deg": 6.123352706320561,
+        "angle_images": 673,
+        "both_endpoints_within_50px": 0.5988112927191679,
+        "both_endpoints_within_100px": 0.888558692421991
+      }
+    }
+  },
+  "testing": {
+    "previous": {
+      "all": {
+        "images": 739,
+        "mean_endpoint_px": 41.90650686737223,
+        "start_mean_px": 29.596343496635594,
+        "end_mean_px": 54.21667023810886,
+        "mean_angle_deg": 6.408557524154157,
+        "angle_images": 739,
+        "both_endpoints_within_50px": 0.5480378890392422,
+        "both_endpoints_within_100px": 0.857916102841678
+      },
+      "blocked": {
+        "images": 145,
+        "mean_endpoint_px": 54.30256661429192,
+        "start_mean_px": 43.534164327484184,
+        "end_mean_px": 65.07096890109965,
+        "mean_angle_deg": 7.90227781291274,
+        "angle_images": 145,
+        "both_endpoints_within_50px": 0.4068965517241379,
+        "both_endpoints_within_100px": 0.7862068965517242
+      },
+      "other": {
+        "images": 594,
+        "mean_endpoint_px": 38.880532686726845,
+        "start_mean_px": 26.194013495839215,
+        "end_mean_px": 51.567051877614475,
+        "mean_angle_deg": 6.043928834137332,
+        "angle_images": 594,
+        "both_endpoints_within_50px": 0.5824915824915825,
+        "both_endpoints_within_100px": 0.8754208754208754
+      }
+    },
+    "selected": {
+      "all": {
+        "images": 739,
+        "mean_endpoint_px": 40.9711749722671,
+        "start_mean_px": 29.596343496635594,
+        "end_mean_px": 52.346006447898596,
+        "mean_angle_deg": 6.435213649804428,
+        "angle_images": 739,
+        "both_endpoints_within_50px": 0.550744248985115,
+        "both_endpoints_within_100px": 0.8552097428958051
+      },
+      "blocked": {
+        "images": 145,
+        "mean_endpoint_px": 53.324457895220924,
+        "start_mean_px": 43.534164327484184,
+        "end_mean_px": 63.11475146295767,
+        "mean_angle_deg": 7.920602313620774,
+        "angle_images": 145,
+        "both_endpoints_within_50px": 0.3931034482758621,
+        "both_endpoints_within_100px": 0.7862068965517242
+      },
+      "other": {
+        "images": 594,
+        "mean_endpoint_px": 37.95564294562011,
+        "start_mean_px": 26.194013495839215,
+        "end_mean_px": 49.717272395401025,
+        "mean_angle_deg": 6.0726187739570054,
+        "angle_images": 594,
+        "both_endpoints_within_50px": 0.5892255892255892,
+        "both_endpoints_within_100px": 0.8720538720538721
+      }
+    }
+  }
+}

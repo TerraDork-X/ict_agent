@@ -33,11 +33,14 @@ def extract(model, archive, split):
             np.array(sizes), np.array([r['block']=='blocked' for r in samples]))
 
 
-def evaluate(data, correction=None):
+def evaluate(data, correction=None, endpoint_margin=None):
     grid, base, truth, sizes, blocked = data
     if correction:
         base = base + (grid-correction['mean']) @ correction['weight'] + correction['bias']
     p = (base[:,0] + mirror_coordinates(base[:,1])) / 2
+    if endpoint_margin is not None:
+        from endpoint_bounds import constrain_endpoints
+        p = torch.from_numpy(constrain_endpoints(p.numpy(), sizes, endpoint_margin))
     return {k:stats(p[m], truth[m], sizes[m]) for k,m in
             [('all',np.ones(len(p),bool)),('blocked',blocked),('not_blocked',~blocked)]}
 

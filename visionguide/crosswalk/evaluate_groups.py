@@ -21,7 +21,7 @@ def main():
         raise ValueError('This evaluation requires the selected mirrored ensemble.')
     with ZipFile(args.dataset) as archive:
         data = extract(model, archive, 'testing')
-    report = evaluate(data)
+    report = evaluate(data, endpoint_margin=getattr(model, "endpoint_margin", None))
     args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
 
