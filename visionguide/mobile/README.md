@@ -27,3 +27,13 @@
 ## 复测
 
 沿用现有 Python 环境、models/yolo11n_tactile.pt、models/yolo11n.pt 和 crosswalk 内权重。运行 `.venv/bin/python mobile/smoke.py`，会用项目样图验证两种模式各两帧，以及错误配对、重复连接、无效图片和结束后的请求。真机摄像头、声音和移动网络延迟需在演示手机上验收。本程序输出画面中的候选风险，无法判断路口是否允许通行。
+
+## iPhone 通过移动网络访问
+
+项目组准备一台 Linux 主机、已解析至该主机的域名和公网 80/443 端口。下列路径对应本目录 deploy 中的部署配置。手机只需要 Safari。一次支持一部手机识别。
+
+1. 管理员建立 visionguide 服务用户和它可写的主目录，从 dyx 分支将 visionguide 目录部署到 /opt/visionguide。把本地 models 中的两个 YOLO 权重放在服务器同名目录，保留 crosswalk 中的权重。在服务器用 Python 3.11 创建 .venv，安装仓库 requirements.txt，先运行 .venv/bin/python mobile/smoke.py 复测两种模式。Linux 上 OpenCV 如缺少 libGL.so.1，安装系统的 libgl1。
+2. 用 openssl rand -hex 32 生成随机配对码。在仅管理员可读的 /etc/visionguide.env 中写入 VISIONGUIDE_PAIRING_TOKEN=生成值。部署服务沿用该配对码，重启后原链接继续有效。
+3. 把 deploy/visionguide.service 放入 /etc/systemd/system，再执行 sudo systemctl daemon-reload 和 sudo systemctl enable --now visionguide。
+4. 安装 Caddy，将 deploy/Caddyfile 中的演示域名换成自己的域名，放入 /etc/caddy/Caddyfile，启动或重载 Caddy。云安全组允许公网 TCP 80、443，识别服务的 8765 只监听本机。
+5. 给试用者发送 https://实际域名/#配对码。iPhone 关闭 Wi-Fi，用 Safari 打开链接并允许摄像头。开启 VoiceOver 检查两个场景、开始、重听、结束和断网提示。已购买服务器、完成域名配置后才能做这一步外网验收。

@@ -1,0 +1,15 @@
+[Unit]
+Description=VisionGuide mobile inference
+After=network.target
+
+[Service]
+User=visionguide
+WorkingDirectory=/opt/visionguide
+EnvironmentFile=/etc/visionguide.env
+ExecStart=/opt/visionguide/.venv/bin/python mobile/server.py
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

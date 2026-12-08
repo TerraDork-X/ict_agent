@@ -2,6 +2,7 @@
 import argparse
 import io
 import json
+import os
 import secrets
 import ssl
 import sys
@@ -150,9 +151,12 @@ def main():
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             context.load_cert_chain(args.cert, args.key)
             server.socket = context.wrap_socket(server.socket, server_side=True)
-        server.token = secrets.token_urlsafe(24)
+        server.token = os.environ.get("VISIONGUIDE_PAIRING_TOKEN") or secrets.token_urlsafe(24)
         server.calls = calls
-        print(f"{'https' if args.cert else 'http'}://{args.host}:{server.server_port}/#{server.token}", flush=True)
+        if os.environ.get("VISIONGUIDE_PAIRING_TOKEN"):
+            print("VisionGuide ready", flush=True)
+        else:
+            print(f"{'https' if args.cert else 'http'}://{args.host}:{server.server_port}/#{server.token}", flush=True)
         server.serve_forever()
 
 

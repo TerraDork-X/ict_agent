@@ -1,5 +1,6 @@
 """Start a loopback server, exercise both modes with the real models, and shut down."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +12,8 @@ HERE = Path(__file__).resolve().parent
 
 def main():
     server = subprocess.Popen([sys.executable, str(HERE / "server.py"), "--port", "0"],
-                              stdout=subprocess.PIPE, text=True)
+                              stdout=subprocess.PIPE, text=True,
+                              env={k: v for k, v in os.environ.items() if k != "VISIONGUIDE_PAIRING_TOKEN"})
     try:
         link = next(line for line in server.stdout if line.startswith("http://"))
         base, token = link.strip().split("/#")
