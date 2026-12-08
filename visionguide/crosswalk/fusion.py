@@ -122,8 +122,8 @@ def crossing_candidates(polygon, detections, frame_id, timestamp_ms):
     return [e for e in crossing_observations(polygon, detections, frame_id, timestamp_ms) if e['inside']]
 
 
-def analyze(session, model, frame, flip_weight, timestamp_ms, ratios, guidance=None):
-    record, plots = session.process(frame, timestamp_ms, plot=True)
+def analyze(session, model, frame, flip_weight, timestamp_ms, ratios, guidance=None, *, plot=True):
+    record, plots = session.process(frame, timestamp_ms, plot=plot)
     # A uniform frame carries no spatial information for endpoint regression.
     uniform = all(channel.min() == channel.max() for channel in cv2.split(frame))
     points, disagreement = (None, None) if uniform else locate_with_disagreement(model, frame, flip_weight)
@@ -152,6 +152,8 @@ def analyze(session, model, frame, flip_weight, timestamp_ms, ratios, guidance=N
         'guidance': guidance.update(events, polygon, frame.shape, timestamp_ms, unstable, observations, limited, uncertain),
 
     }
+    if not plot:
+        return record, None
     overlay = frame.copy()
     if polygon is not None:
         poly = np.rint(polygon).astype(np.int32)

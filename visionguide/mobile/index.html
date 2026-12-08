@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视路 · 视频辅助</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10201d;color:#f8fbf9;font:18px/1.55 Inter,system-ui,sans-serif}main{max-width:560px;margin:auto;padding:24px 20px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:30px;margin:0}#state{color:#aff0c9}video{width:100%;height:32vh;object-fit:contain;background:#08120f;border-radius:16px;margin:18px 0 6px}label,p{margin:10px 0}select,button{font:inherit;width:100%;min-height:54px;border-radius:10px;padding:8px 14px}select{background:#203831;color:white;border:1px solid #799589}button{background:#b8f3c9;color:#10201d;border:0;font-weight:bold;margin:14px 0}button.active{background:#ffcdc1}#cue{font-size:22px;font-weight:650}small{display:block;color:#c0d1ca}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}
+</style><main><header><h1>视路 · 视频辅助</h1><span id="state" role="status">未连接</span></header>
+<video id="view" muted autoplay playsinline aria-label="摄像头实时预览"></video>
+<label for="mode">识别场景</label><select id="mode"><option value="tactile">盲道与障碍物</option><option value="crosswalk">斑马线与占道提醒</option></select>
+<button id="action">开始视频辅助</button>
+<p id="cue" role="status">连接后，请把后置摄像头朝向前方。</p><small id="info"></small>
+<small>现场演示用。斑马线模式需对准已确认的斑马线。通行时请结合盲杖、信号灯和现场判断。</small></main>
+<script src="/app.js"></script></html>

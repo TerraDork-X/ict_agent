@@ -76,8 +76,8 @@ def load_models(focus=None):
 class VisionSession:
     """Keep analysis state for a single ordered frame stream."""
 
-    def __init__(self, tracker_name="iou", focus=None):
-        self.models = load_models(focus)
+    def __init__(self, tracker_name="iou", focus=None, *, models=None):
+        self.models = load_models(focus) if models is None else models
         self.tracker = None
         if focus != "tactile":
             self.tracker = Tracker() if tracker_name == "iou" else ByteTrack()
