@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "image": "heon_IMG_1399.JPG",
+      "original": "outside_boundary",
+      "span": [
+        382,
+        746
+      ],
+      "retained": true
+    },
+    {
+      "image": "heon_IMG_1397.JPG",
+      "original": "retained",
+      "span": [
+        233,
+        372
+      ],
+      "retained": true
+    },
+    {
+      "image": "heon_IMG_1616.JPG",
+      "original": "lamp_not_detected",
+      "span": null,
+      "retained": false
+    },
+    {
+      "image": "sam_IMG_1712.jpg",
+      "original": "no_boundary",
+      "span": null,
+      "retained": false
+    },
+    {
+      "image": "sam_IMG_0951.jpg",
+      "original": "retained",
+      "span": [
+        252,
+        541
+      ],
+      "retained": true
+    },
+    {
+      "image": "sam_IMG_1825.JPG",
+      "original": "lamp_not_detected",
+      "span": [
+        327,
+        520
+      ],
+      "retained": false
+    },
+    {
+      "image": "sam_IMG_2102.JPG",
+      "original": "lamp_not_detected",
+      "span": [
+        199,
+        387
+      ],
+      "retained": false
+    },
+    {
+      "image": "john_IMG_1037.jpg",
+      "original": "retained",
+      "span": [
+        322,
+        597
+      ],
+      "retained": true
+    }
+  ],
+  "mixed_light_control": {
+    "span": null,
+    "target_admitted": false,
+    "neighbor_admitted": false
+  }
+}

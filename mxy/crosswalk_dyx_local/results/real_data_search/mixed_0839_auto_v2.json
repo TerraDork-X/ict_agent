@@ -1,0 +1,56 @@
+{
+  "status": "geometry_candidate",
+  "endpoints_px": [
+    [
+      342.91885685920715,
+      216.5492992401123
+    ],
+    [
+      853.6105699539185,
+      621.3428678512573
+    ]
+  ],
+  "lamp_boxes": [
+    [
+      387,
+      79,
+      405,
+      100
+    ],
+    [
+      833,
+      90,
+      854,
+      107
+    ]
+  ],
+  "geometric_distances": [
+    0.06059491226117905,
+    0.5714396611196265
+  ],
+  "selected_index": 0,
+  "candidate_source": "automatic_multi",
+  "lights": [
+    {
+      "state": "red",
+      "box": [
+        387,
+        79,
+        405,
+        100
+      ],
+      "source": "compact_icon_housing"
+    },
+    {
+      "state": "green",
+      "box": [
+        833,
+        90,
+        854,
+        107
+      ],
+      "source": "compact_icon_housing"
+    }
+  ],
+  "detector": null
+}

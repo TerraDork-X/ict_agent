@@ -1,0 +1,270 @@
+{
+  "single_limit_trial": 0.15,
+  "target_removed_from_candidate_list": true,
+  "audio_tested": false,
+  "cases": [
+    {
+      "image": "heon_IMG_0839.JPG",
+      "boxes_source": "automatic",
+      "scenario": "both",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.06059491226117905,
+          0.5714396611196265
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.06059491226117905,
+          0.5714396611196265
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "heon_IMG_0839.JPG",
+      "boxes_source": "automatic",
+      "scenario": "target_only",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.06059491226117905
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.06059491226117905
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "heon_IMG_0839.JPG",
+      "boxes_source": "automatic",
+      "scenario": "neighbor_only",
+      "current": {
+        "status": "unconfirmed",
+        "distance": [
+          0.5714396611196265
+        ],
+        "role": null
+      },
+      "trial": {
+        "status": "unconfirmed",
+        "distance": [
+          0.5714396611196265
+        ],
+        "role": null
+      }
+    },
+    {
+      "image": "john_IMG_2090.jpg",
+      "boxes_source": "manual",
+      "scenario": "both",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.07580132625963046,
+          0.5466917372185346
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.07580132625963046,
+          0.5466917372185346
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "john_IMG_2090.jpg",
+      "boxes_source": "manual",
+      "scenario": "target_only",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.07580132625963046
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.07580132625963046
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "john_IMG_2090.jpg",
+      "boxes_source": "manual",
+      "scenario": "neighbor_only",
+      "current": {
+        "status": "unconfirmed",
+        "distance": [
+          0.5466917372185346
+        ],
+        "role": null
+      },
+      "trial": {
+        "status": "unconfirmed",
+        "distance": [
+          0.5466917372185346
+        ],
+        "role": null
+      }
+    },
+    {
+      "image": "john_IMG_1024.jpg",
+      "boxes_source": "manual",
+      "scenario": "both",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.037099348355646,
+          0.20319523876660492
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.037099348355646,
+          0.20319523876660492
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "john_IMG_1024.jpg",
+      "boxes_source": "manual",
+      "scenario": "target_only",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.037099348355646
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.037099348355646
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "john_IMG_1024.jpg",
+      "boxes_source": "manual",
+      "scenario": "neighbor_only",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.20319523876660492
+        ],
+        "role": "neighbor"
+      },
+      "trial": {
+        "status": "single_lamp_too_far",
+        "distance": [
+          0.20319523876660492
+        ],
+        "role": null
+      }
+    },
+    {
+      "image": "heon_IMG_0971.JPG",
+      "boxes_source": "manual",
+      "scenario": "both",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.05947927416187443,
+          0.34600895452717123
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.05947927416187443,
+          0.34600895452717123
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "heon_IMG_0971.JPG",
+      "boxes_source": "manual",
+      "scenario": "target_only",
+      "current": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.05947927416187443
+        ],
+        "role": "target"
+      },
+      "trial": {
+        "status": "geometry_candidate",
+        "distance": [
+          0.05947927416187443
+        ],
+        "role": "target"
+      }
+    },
+    {
+      "image": "heon_IMG_0971.JPG",
+      "boxes_source": "manual",
+      "scenario": "neighbor_only",
+      "current": {
+        "status": "unconfirmed",
+        "distance": [
+          0.34600895452717123
+        ],
+        "role": null
+      },
+      "trial": {
+        "status": "unconfirmed",
+        "distance": [
+          0.34600895452717123
+        ],
+        "role": null
+      }
+    }
+  ],
+  "earlier_regression": [
+    {
+      "image": "heon_IMG_1399.JPG",
+      "retained": true,
+      "distance": 0.12399910519656525
+    },
+    {
+      "image": "heon_IMG_1397.JPG",
+      "retained": true,
+      "distance": 0.013947622961105277
+    },
+    {
+      "image": "sam_IMG_1712.jpg",
+      "retained": true,
+      "distance": 0.1413317744590376
+    },
+    {
+      "image": "sam_IMG_0951.jpg",
+      "retained": true,
+      "distance": 0.0871917129107262
+    },
+    {
+      "image": "john_IMG_1037.jpg",
+      "retained": true,
+      "distance": 0.011448786411111214
+    }
+  ]
+}

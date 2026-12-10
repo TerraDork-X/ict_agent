@@ -1,0 +1,48 @@
+{
+  "manual_boundary": true,
+  "automatic_boundary_tested": false,
+  "audio_played": false,
+  "results": [
+    {
+      "image": "heon_IMG_0839.JPG",
+      "scenario": "both",
+      "manual_far_span_x": [
+        234,
+        466
+      ],
+      "expected": "target_red",
+      "actual": "target_red"
+    },
+    {
+      "image": "heon_IMG_0839.JPG",
+      "scenario": "target_missing",
+      "manual_far_span_x": [
+        234,
+        466
+      ],
+      "expected": "unconfirmed_no_eligible_lamp",
+      "actual": "unconfirmed_no_eligible_lamp"
+    },
+    {
+      "image": "john_IMG_1024.jpg",
+      "scenario": "boundary_uncertain",
+      "manual_far_span_x": null,
+      "expected": "unconfirmed_boundary",
+      "actual": "unconfirmed_boundary"
+    },
+    {
+      "image": "john_IMG_1024.jpg",
+      "scenario": "target_missing_boundary_uncertain",
+      "manual_far_span_x": null,
+      "expected": "unconfirmed_boundary",
+      "actual": "unconfirmed_boundary"
+    },
+    {
+      "image": "heon_IMG_0971.JPG",
+      "scenario": "boundary_uncertain",
+      "manual_far_span_x": null,
+      "expected": "unconfirmed_boundary",
+      "actual": "unconfirmed_boundary"
+    }
+  ]
+}

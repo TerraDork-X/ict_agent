@@ -1,0 +1,85 @@
+[
+  {
+    "image": "heon_IMG_0839.JPG",
+    "estimated_span": [
+      283,
+      487
+    ],
+    "reviewed_span": [
+      234,
+      466
+    ],
+    "stripes": [
+      [
+        283,
+        224,
+        487,
+        249
+      ],
+      [
+        334,
+        229,
+        422,
+        240
+      ]
+    ],
+    "both": 0,
+    "target_missing": null
+  },
+  {
+    "image": "john_IMG_1024.jpg",
+    "estimated_span": [
+      512,
+      626
+    ],
+    "reviewed_span": null,
+    "stripes": [
+      [
+        512,
+        240,
+        626,
+        244
+      ],
+      [
+        322,
+        243,
+        628,
+        256
+      ],
+      [
+        302,
+        254,
+        632,
+        262
+      ],
+      [
+        545,
+        261,
+        634,
+        265
+      ],
+      [
+        278,
+        263,
+        486,
+        269
+      ],
+      [
+        266,
+        269,
+        638,
+        273
+      ]
+    ],
+    "both": 0,
+    "target_missing": null
+  },
+  {
+    "image": "heon_IMG_0971.JPG",
+    "estimated_span": null,
+    "reviewed_span": null,
+    "stripes": [],
+    "both": null,
+    "target_missing": null
+  }
+]

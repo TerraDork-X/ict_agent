@@ -1,0 +1,58 @@
+{
+  "image": "john_IMG_1024.jpg",
+  "simulated_sequence": true,
+  "audio_played": false,
+  "preconfirmed_target": true,
+  "rows": [
+    {
+      "frame": 0,
+      "geometry_role": "target",
+      "event": null
+    },
+    {
+      "frame": 1,
+      "geometry_role": "target",
+      "event": "red"
+    },
+    {
+      "frame": 2,
+      "geometry_role": "neighbor",
+      "event": "cancel_and_report_unknown"
+    },
+    {
+      "frame": 3,
+      "geometry_role": "neighbor",
+      "event": null
+    },
+    {
+      "frame": 4,
+      "geometry_role": "neighbor",
+      "event": null
+    },
+    {
+      "frame": 5,
+      "geometry_role": "neighbor",
+      "event": null
+    },
+    {
+      "frame": 6,
+      "geometry_role": "neighbor",
+      "event": null
+    },
+    {
+      "frame": 7,
+      "geometry_role": "neighbor",
+      "event": null
+    },
+    {
+      "frame": 8,
+      "geometry_role": "target",
+      "event": null
+    },
+    {
+      "frame": 9,
+      "geometry_role": "target",
+      "event": "red"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "rows": [
+    {
+      "image": "heon_IMG_1399.JPG",
+      "added": [],
+      "selected": {
+        "state": "red",
+        "box": [
+          730,
+          219,
+          742,
+          232
+        ],
+        "source": "compact_icon_housing",
+        "role": "target"
+      },
+      "status": "single_lamp_geometry_candidate",
+      "red_found": true
+    },
+    {
+      "image": "heon_IMG_1397.JPG",
+      "added": [
+        {
+          "box": [
+            346,
+            228,
+            358,
+            240
+          ],
+          "state": "red",
+          "source": "experimental_small_red",
+          "role": "target"
+        }
+      ],
+      "selected": {
+        "box": [
+          346,
+          228,
+          358,
+          240
+        ],
+        "state": "red",
+        "source": "experimental_small_red",
+        "role": "target"
+      },
+      "status": "single_lamp_geometry_candidate",
+      "red_found": true
+    },
+    {
+      "image": "heon_IMG_1616.JPG",
+      "added": [],
+      "selected": null,
+      "status": "no_lamp_candidate",
+      "red_found": false
+    },
+    {
+      "image": "sam_IMG_1712.jpg",
+      "added": [],
+      "selected": {
+        "state": "red",
+        "box": [
+          106,
+          180,
+          121,
+          200
+        ],
+        "source": "compact_icon_housing",
+        "role": "target"
+      },
+      "status": "single_lamp_geometry_candidate",
+      "red_found": true
+    },
+    {
+      "image": "sam_IMG_0951.jpg",
+      "added": [
+        {
+          "box": [
+            368,
+            208,
+            393,
+            234
+          ],
+          "state": "red",
+          "source": "experimental_small_red",
+          "role": "target"
+        }
+      ],
+      "selected": {
+        "box": [
+          368,
+          208,
+          393,
+          234
+        ],
+        "state": "red",
+        "source": "experimental_small_red",
+        "role": "target"
+      },
+      "status": "single_lamp_geometry_candidate",
+      "red_found": true
+    },
+    {
+      "image": "sam_IMG_1825.JPG",
+      "added": [],
+      "selected": null,
+      "status": "no_lamp_candidate",
+      "red_found": false
+    },
+    {
+      "image": "sam_IMG_2102.JPG",
+      "added": [],
+      "selected": null,
+      "status": "no_lamp_candidate",
+      "red_found": false
+    },
+    {
+      "image": "john_IMG_1037.jpg",
+      "added": [],
+      "selected": {
+        "state": "red",
+        "box": [
+          487,
+          118,
+          505,
+          135
+        ],
+        "source": "compact_icon_housing",
+        "role": "target"
+      },
+      "status": "single_lamp_geometry_candidate",
+      "red_found": true
+    }
+  ],
+  "hard_sign_control_hits": [
+    {
+      "box": [
+        286,
+        90,
+        299,
+        104
+      ],
+      "state": "red",
+      "source": "experimental_small_red"
+    }
+  ],
+  "baseline_red_found": 3,
+  "experiment_red_found": 5,
+  "added_vehicle_signals": 0,
+  "added_sign_candidates": 0,
+  "hard_sign_control_misdetected": false,
+  "require_red_core": true,
+  "correct_target_selections": 5,
+  "reviewed_true_targets_retained": [
+    "heon_IMG_1399.JPG",
+    "heon_IMG_1397.JPG",
+    "sam_IMG_1712.jpg",
+    "sam_IMG_0951.jpg",
+    "john_IMG_1037.jpg"
+  ]
+}
