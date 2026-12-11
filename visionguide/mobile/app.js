@@ -1,6 +1,7 @@
 const byId = id => document.getElementById(id);
 const view = byId("view"), action = byId("action"), mode = byId("mode");
 const state = byId("state"), cue = byId("cue"), info = byId("info");
+const preview = byId("preview");
 const token = location.hash.slice(1);
 const canvas = document.createElement("canvas");
 const labels = {limited_visibility:"斑马线区域疑似被遮挡", uncertain_geometry:"斑马线定位不稳定",
@@ -10,7 +11,7 @@ let lastNotice = "尚未开始识别。";
 byId("repeat").onclick = () => say(lastNotice);
 function announce(message) {
   lastNotice = message;
-  cue.textContent = message;
+  if (cue.textContent !== message) cue.textContent = message;
   say(message);
 }
 
@@ -36,11 +37,13 @@ function end(message) {
   clearTimeout(call.timer);
   call.stream?.getTracks().forEach(track => track.stop());
   view.srcObject = null;
+  delete preview.dataset.live;
   if (call.session) post("/end", call.session).catch(() => {});
   window.speechSynthesis?.cancel();
   mode.disabled = false;
   action.textContent = "开始视频辅助";
-  action.className = "";
+  action.classList.remove("active");
+  state.dataset.phase = "idle";
   state.textContent = "已结束";
   info.textContent = "";
   announce(message);
@@ -66,9 +69,11 @@ async function step(call) {
     if (call.stale && !data.speech) announce("画面识别已恢复。");
     call.stale = false;
     const status = labels[data.status] || (mode.value === "tactile" && data.tactile ? "检测到盲道" : "当前无法确认");
-    cue.textContent = data.speech || status;
     if (data.speech) announce(data.speech);
-    else lastNotice = status;
+    else {
+      if (cue.textContent !== status) cue.textContent = status;
+      lastNotice = status;
+    }
   }
   info.textContent = "已分析 " + (data.frame + 1) + " 帧 · 本帧检测目标 " + data.objects + " 个 · 往返 " + delay + " 毫秒" +
     (mode.value === "crosswalk" ? " · 行人灯候选 " + (data.signal_candidate || "无法确认") : "");
@@ -77,9 +82,10 @@ async function start() {
   const call = {controller:new AbortController()};
   current = call;
   mode.disabled = true;
+  state.dataset.phase = "connecting";
   state.textContent = "连接中";
   action.textContent = "结束视频辅助";
-  action.className = "active";
+  action.classList.add("active");
   try {
     if (!token) throw new Error("请使用服务器终端显示的完整配对链接。");
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("摄像头需要可信 HTTPS 或 USB 本地连接。");
@@ -91,11 +97,13 @@ async function start() {
     view.srcObject = stream;
     await view.play();
     if (current !== call) return;
+    preview.dataset.live = "true";
     call.timer = setTimeout(() => {if (current === call) end("连接超时，请重新开始。");}, 12000);
     const result = await post("/start/" + mode.value, "", null, call.controller.signal);
     clearTimeout(call.timer);
     if (current !== call) {post("/end", result.session).catch(() => {});return;}
     call.session = result.session;
+    state.dataset.phase = "live";
     state.textContent = "识别中";
     announce("摄像头已连接，开始识别。");
     while (current === call) {

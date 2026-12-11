@@ -128,6 +128,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         paths = {"/": ("index.html", "text/html; charset=utf-8"),
                  "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                 "/style.css": ("style.css", "text/css; charset=utf-8"),
                  "/navigation": ("../../index.html", "text/html; charset=utf-8"),
                  "/camera-check": ("../../camera.html", "text/html; charset=utf-8"),
                  "/fall-alert": ("../../fall.html", "text/html; charset=utf-8")}
