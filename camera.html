@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>视障出行辅助 · 摄像头异常检测与降级（模块06）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0d0d10; color: #eee;
+    display: flex; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #head {
+    padding: 14px 16px 8px; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 8px;
+  }
+  #head h1 { font-size: 18px; line-height: 1.4; }
+  #head .sub { font-size: 12px; color: #999; margin-top: 2px; }
+  #camChip {
+    flex-shrink: 0; font-size: 12px; padding: 6px 10px; border-radius: 999px;
+    background: #222; color: #ffd24a; white-space: nowrap;
+  }
+  #wrap { flex: 1; display: flex; flex-direction: column; padding: 0 16px; overflow-y: auto; }
+  /* ---- 视频预览 ---- */
+  #videoBox {
+    position: relative; border-radius: 14px; overflow: hidden;
+    background: #000; aspect-ratio: 4 / 3; max-height: 32vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  #videoOff { position: absolute; color: #666; font-size: 14px; }
+  /* ---- 状态横幅 ---- */
+  #banner {
+    margin-top: 12px; padding: 14px 16px; border-radius: 12px;
+    font-size: 17px; font-weight: bold; line-height: 1.5;
+    background: #1a2a1a; color: #7ee87e; border: 1px solid #2c4a2c;
+    transition: all 0.3s;
+  }
+  #banner.warn { background: #2a241a; color: #ffd24a; border-color: #4a3f2c; }
+  #banner.bad  { background: #2a1212; color: #ff6b6b; border-color: #4a2424; }
+  #banner .sub { display: block; font-size: 13px; font-weight: normal; margin-top: 6px; color: #bbb; }
+  /* ---- 指标面板 ---- */
+  #metrics {
+    margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .metric {
+    background: #1a1a1e; border: 1px solid #2a2a2e; border-radius: 10px; padding: 10px 12px;
+  }
+  .metric .name { font-size: 12px; color: #999; }
+  .metric .val { font-size: 18px; font-weight: bold; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .metric .bar { height: 5px; background: #2a2a2e; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .metric .bar i { display: block; height: 100%; background: #4dc3ff; border-radius: 3px; transition: width 0.3s; }
+  #log {
+    margin-top: 12px; text-align: left; font-size: 12px; color: #aaa;
+    font-family: ui-monospace, Menlo, monospace;
+    border-top: 1px solid #2a2a2e; padding-top: 8px;
+  }
+  #log div { padding: 2px 0; }
+  /* ---- 按钮区 ---- */
+  #btns {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  #btns button {
+    font-size: 14px; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid #333; background: #1a1a1e; color: #ddd; cursor: pointer;
+  }
+  #btns button.primary { background: #1677ff; border-color: #1677ff; color: #fff; }
+  #btns button.ok { background: #1d5c1d; border-color: #2c8a2c; color: #c8ffc8; }
+</style>
+</head>
+<body>
+
+<div id="head">
+  <div>
+    <h1>摄像头异常检测与降级</h1>
+    <div class="sub">模块06 · 画面质检前置：异常时不送 AI，降级至 GPS+语音导航</div>
+  </div>
+  <div id="camChip">📷 未开启</div>
+</div>
+
+<div id="wrap">
+  <div id="videoBox">
+    <video id="video" autoplay playsinline muted></video>
+    <div id="videoOff">摄像头未开启</div>
+  </div>
+  <div id="banner">初始化…<span class="sub"></span></div>
+  <div id="metrics">
+    <div class="metric"><div class="name">亮度 (0-255)</div><div class="val" id="mLum">--</div><div class="bar"><i id="bLum"></i></div></div>
+    <div class="metric"><div class="name">对比度</div><div class="val" id="mStd">--</div><div class="bar"><i id="bStd"></i></div></div>
+    <div class="metric"><div class="name">锐度（边缘密度）</div><div class="val" id="mEdge">--</div><div class="bar"><i id="bEdge"></i></div></div>
+    <div class="metric"><div class="name">帧差（防冻结）</div><div class="val" id="mDiff">--</div><div class="bar"><i id="bDiff"></i></div></div>
+    <div class="metric"><div class="name">暗部占比</div><div class="val" id="mDark">--</div><div class="bar"><i id="bDark"></i></div></div>
+    <div class="metric"><div class="name">亮部占比</div><div class="val" id="mBright">--</div><div class="bar"><i id="bBright"></i></div></div>
+    <div class="metric"><div class="name">遮挡区占比（边界连通域）</div><div class="val" id="mOcc">--</div><div class="bar"><i id="bOcc"></i></div></div>
+    <div class="metric"><div class="name">细节区占比</div><div class="val" id="mDet">--</div><div class="bar"><i id="bDet"></i></div></div>
+  </div>
+  <div id="log"></div>
+</div>
+
+<div id="btns">
+  <button class="primary" id="camToggle">📷 开启摄像头</button>
+  <button id="simOcc">🧪 手遮挡</button>
+  <button id="simPartial">🧪 部分遮挡</button>
+  <button id="simCloth">🧪 衣物压住</button>
+  <button id="simBlur">🧪 晃动模糊</button>
+  <button id="simDark">🧪 光线不足</button>
+  <button id="simOver">🧪 过曝</button>
+  <button id="simFrozen">🧪 画面冻结</button>
+  <button id="simSky">🧪 朝向天空</button>
+  <button class="ok" id="simNormal">🟢 恢复正常</button>
+</div>
+
+<script>
+  /* ============================================================
+     模块06：摄像头画面质检 + 异常降级
+     定位：AI 画面检测（队友模块）的"前置质检"——
+       画面正常 → 送 AI 分析；画面异常 → 不送 AI（省云端算力）
+       → 语音播报 + 降级至 GPS/路线语音导航（跌倒检测不受影响）。
+     检测方法：纯像素统计（亮度/对比度/边缘密度/帧差），无 AI、无上传，
+       每帧 96×72 缩略图在本地计算，约 3 帧/秒。
+     阈值均为可调常量，实机演示时可现场微调。
+     ============================================================ */
+  var VG = {
+    state: 'OFF',            // OFF → OK → DEGRADED → OK …
+    anomaly: null,           // 当前异常 key
+    counters: {},            // 各异常连续帧计数（迟滞判定）
+    recoverFrames: 0,        // 连续正常帧计数
+    persistFrames: 3,        // 默认连续 3 帧异常才判定（约 0.9 秒 @3fps）
+    persistNeed: { frozen: 6, partial_occluded: 4 },  // 个别异常需更长确认
+    recoverNeed: 3,          // 连续 3 帧正常才恢复
+    freezeDiff: 2.5,         // 帧差低于此值 → 冻结
+    darkLum: 35,             // 平均亮度低于此值 → 光线不足
+    overLum: 210,            // 平均亮度高于此值且亮部占比高 → 过曝
+    overPct: 0.55,           // 亮部（>225）像素占比阈值
+    lowEdge: 12,             // 边缘密度低于此值 → 无细节（遮挡/朝向错误）
+    midEdge: 20,             // 边缘密度低于此值且肤色主导 → 手离镜头稍远
+    redGap: 8,               // rMean - gMean 最小差（肤色/红色主导）
+    redRatio: 1.25,          // rMean / bMean 最小比值（肤色特征）
+    blurStd: 18,             // 无细节但对比度高于此值 → 失焦/晃动模糊
+    collapseEdge: 25,        // 上一帧边缘达到此值才算"原本清晰"
+    collapseRatio: 0.35,     // 边缘骤降到 35% 以下 → 突变判定（快速响应）
+    pendingKey: null,        // 突变后的延续判定状态
+    pendingUntil: 0,
+    pendingMs: 1500,         // 突变后低锐度延续窗口
+    skyBlueGap: 15,          // bMean - rMean 超过此值 → 偏蓝（天空）
+    skyLum: 120,             // 无细节、偏蓝且高于此亮度 → 朝向天空
+    blockMaxSat: 90,         // 肤色判定：饱和度上限（排除红墙/红车等非皮肤红色）
+    blockDetailEdge: 15,     // 分块边缘达到此值 → 该块"有细节"
+    occPctMin: 0.03,         // 边界连通遮挡区 ≥3% 画面 → 部分遮挡（一个指尖也能报）
+    detailPctMin: 0.22,      // 同时要求画面仍有细节（排除整幅墙/天空的误报）
+    onAnomaly: null,
+    onRecover: null,
+    ANOMALY_TEXT: {
+      frozen: '画面冻结：摄像头可能故障',
+      dark: '光线不足：请开启闪光灯或借助路灯',
+      dark_flat: '画面全黑无细节：可能被衣物遮挡或处于无光环境',
+      overexposed: '光线过强：请避开逆光或强光源',
+      occluded: '镜头被手或皮肤遮挡：请移开遮挡物',
+      partial_occluded: '镜头部分被遮挡：请检查镜头角落或调整摄像头',
+      sky: '镜头朝向错误：请将镜头朝向前方',
+      uniform: '画面异常均匀：可能贴近墙面或遮挡物',
+      blur: '画面模糊：请拿稳手机或放慢脚步'
+    }
+  };
+
+  /* ---- 单帧规则判定（纯函数，无 DOM 依赖） ----
+     肤色主导 = 红通道显著高于绿/蓝，是手掌/手臂遮挡的强特征
+     （手掌压镜头、手离镜头 10~20cm 都能命中，不再依赖"很暗"） */
+  function detectAnomaly(m) {
+    var redDominant = m.rMean > m.gMean + VG.redGap &&
+                      m.rMean > m.bMean * VG.redRatio + 10;
+    if (m.diff != null && m.diff < VG.freezeDiff) return 'frozen';
+    if (m.edgeMean < VG.lowEdge) {
+      if (redDominant) return 'occluded';                   // 手/皮肤
+      if (m.lumMean > VG.overLum && m.brightPct > VG.overPct) return 'overexposed';
+      if (m.lumMean < VG.darkLum) return 'dark_flat';       // 衣物压住/完全无光
+      if (m.bMean > m.rMean + VG.skyBlueGap && m.lumMean > VG.skyLum) return 'sky';
+      if (m.lumStd > VG.blurStd) return 'blur';             // 有对比无锐度 → 失焦/晃动
+      return 'uniform';
+    }
+    if (redDominant && m.edgeMean < VG.midEdge) return 'occluded';  // 手离镜头稍远
+    if (m.lumMean < VG.darkLum) return 'dark';              // 夜间但有结构
+    if (m.lumMean > VG.overLum && m.brightPct > VG.overPct) return 'overexposed';
+    // 部分遮挡：边界连通遮挡区（皮肤/全黑掩码）≥3% 且画面其余部分仍有细节
+    if (m.occPct >= VG.occPctMin && m.detailPct >= VG.detailPctMin) {
+      return 'partial_occluded';
+    }
+    return null;  // 画面可用
+  }
+
+  /* ---- 喂入一帧指标；带持续/恢复迟滞 + 突变快速判定 ----
+     突变判定：上一帧还清晰、边缘骤降 → 基本就是被遮挡/剧烈晃动。
+     突变后 1.5 秒内若持续低锐度（即使未低到稳态阈值），延续突变计数，
+     保证"骤降"场景 2 帧（约 0.6 秒）内出结果，不会中途清零。 */
+  function vgFeed(m, now, prev) {
+    var key = detectAnomaly(m);
+    var fast = false;
+    if (!key && prev && prev.edgeMean >= VG.collapseEdge &&
+        m.edgeMean <= prev.edgeMean * VG.collapseRatio) {
+      key = (m.rMean > m.gMean + VG.redGap || m.lumMean < VG.darkLum) ? 'occluded' : 'blur';
+      VG.pendingKey = key;
+      VG.pendingUntil = now + VG.pendingMs;
+      fast = true;
+    } else if (!key && VG.pendingKey && now < VG.pendingUntil &&
+               m.edgeMean < VG.collapseEdge) {
+      key = VG.pendingKey;   // 仍处于突变后的低锐度段：延续判定
+      fast = true;
+    } else if (!key) {
+      VG.pendingKey = null;
+    }
+    if (key) {
+      VG.counters[key] = (VG.counters[key] || 0) + 1;
+      var need = VG.persistNeed[key] || VG.persistFrames;
+      if (fast) need = Math.min(need, 2);   // 突变场景 2 帧即判定（约 0.6 秒）
+      else VG.pendingKey = null;
+      if (VG.state !== 'DEGRADED' && VG.counters[key] >= need) {
+        VG.state = 'DEGRADED';
+        VG.anomaly = key;
+        if (VG.onAnomaly) VG.onAnomaly(key, now);
+      }
+    } else {
+      VG.counters = {};
+      if (VG.state === 'DEGRADED') {
+        VG.recoverFrames++;
+        if (VG.recoverFrames >= VG.recoverNeed) {
+          VG.state = 'OK'; VG.anomaly = null; VG.recoverFrames = 0;
+          if (VG.onRecover) VG.onRecover(now);
+        }
+      } else if (VG.state === 'OFF') {
+        VG.state = 'OK';
+      }
+    }
+  }
+
+  /* ============================================================
+     画面指标计算：96×72 灰度 + Sobel 边缘 + 帧差（纯本地计算）
+     ============================================================ */
+  var W = 96, H = 72;
+  function computeMetrics(imgData, prevGray) {
+    var d = imgData.data, n = W * H;
+    var gray = new Float32Array(n);
+    var rSum = 0, gSum = 0, bSum = 0, satSum = 0;
+    var darkCnt = 0, brightCnt = 0;
+    for (var i = 0; i < n; i++) {
+      var r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+      var l = 0.299 * r + 0.587 * g + 0.114 * b;
+      gray[i] = l;
+      rSum += r; gSum += g; bSum += b;
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      satSum += (mx - mn);
+      if (l < 30) darkCnt++;
+      if (l > 225) brightCnt++;
+    }
+    // Sobel 边缘图（整幅算一遍，全帧与分块共用）
+    var edge = new Float32Array(n);
+    var edgeSum = 0, edgeCnt = 0;
+    for (var y = 1; y < H - 1; y++) {
+      for (var x = 1; x < W - 1; x++) {
+        var p = y * W + x;
+        var gx = -gray[p - W - 1] + gray[p - W + 1]
+                 - 2 * gray[p - 1] + 2 * gray[p + 1]
+                 - gray[p + W - 1] + gray[p + W + 1];
+        var gy = -gray[p - W - 1] - 2 * gray[p - W] - gray[p - W + 1]
+                 + gray[p + W - 1] + 2 * gray[p + W] + gray[p + W + 1];
+        var e = Math.sqrt(gx * gx + gy * gy);
+        edge[p] = e; edgeSum += e; edgeCnt++;
+      }
+    }
+    // 亮度均值与标准差（对比度）
+    var lumMean = 0;
+    for (var j = 0; j < n; j++) lumMean += gray[j];
+    lumMean /= n;
+    var lumStd = 0;
+    for (var k = 0; k < n; k++) { var dv = gray[k] - lumMean; lumStd += dv * dv; }
+    lumStd = Math.sqrt(lumStd / n);
+    // 帧差（与上一帧的灰度差异，冻结检测）
+    var diff = null;
+    if (prevGray) {
+      var dSum = 0;
+      for (var q = 0; q < n; q++) dSum += Math.abs(gray[q] - prevGray[q]);
+      diff = dSum / n;
+    }
+    // ---- 部分遮挡检测 ----
+    // ① 逐像素遮挡掩码：皮肤（肤色主导+低饱和+无细节）或 全黑（暗+无细节）
+    //    手指/衣物总是从画面边缘侵入，所以掩码只关心边界连通域
+    var mask = new Uint8Array(n);
+    for (var p2 = 0; p2 < n; p2++) {
+      var pr = d[p2 * 4], pg = d[p2 * 4 + 1], pb = d[p2 * 4 + 2];
+      var psat = Math.max(pr, pg, pb) - Math.min(pr, pg, pb);
+      var isSkin = pr > pg + VG.redGap && pr > pb * VG.redRatio + 10 &&
+                   psat < VG.blockMaxSat && edge[p2] < VG.midEdge;
+      var isDarkFlat = gray[p2] < VG.darkLum && edge[p2] < VG.lowEdge;
+      if (isSkin || isDarkFlat) mask[p2] = 1;
+    }
+    // ② 从四条边框做 BFS，找最大边界连通域
+    var visited = new Uint8Array(n);
+    var queue = new Int32Array(n);
+    function bfsFrom(sx, sy) {
+      var head = 0, tail = 0, area = 0;
+      queue[tail++] = sy * W + sx; visited[sy * W + sx] = 1;
+      while (head < tail) {
+        var cur = queue[head++]; area++;
+        var cx = cur % W, cy = (cur / W) | 0;
+        if (cx > 0 && !visited[cur - 1] && mask[cur - 1]) { visited[cur - 1] = 1; queue[tail++] = cur - 1; }
+        if (cx < W - 1 && !visited[cur + 1] && mask[cur + 1]) { visited[cur + 1] = 1; queue[tail++] = cur + 1; }
+        if (cy > 0 && !visited[cur - W] && mask[cur - W]) { visited[cur - W] = 1; queue[tail++] = cur - W; }
+        if (cy < H - 1 && !visited[cur + W] && mask[cur + W]) { visited[cur + W] = 1; queue[tail++] = cur + W; }
+      }
+      return area;
+    }
+    var maxComp = 0;
+    for (var bx0 = 0; bx0 < W; bx0++) {
+      if (mask[bx0] && !visited[bx0]) maxComp = Math.max(maxComp, bfsFrom(bx0, 0));
+      if (mask[(H - 1) * W + bx0] && !visited[(H - 1) * W + bx0]) maxComp = Math.max(maxComp, bfsFrom(bx0, H - 1));
+    }
+    for (var by0 = 0; by0 < H; by0++) {
+      if (mask[by0 * W] && !visited[by0 * W]) maxComp = Math.max(maxComp, bfsFrom(0, by0));
+      if (mask[by0 * W + W - 1] && !visited[by0 * W + W - 1]) maxComp = Math.max(maxComp, bfsFrom(W - 1, by0));
+    }
+    // ③ 画面其余部分仍有细节（3×3 分块里有过半块有细节）→ 排除整幅墙/天空
+    var BW = 3, BH = 3;
+    var detailCnt = 0;
+    for (var by = 0; by < BH; by++) {
+      for (var bx = 0; bx < BW; bx++) {
+        var es = 0, cnt = 0;
+        var y0 = Math.floor(by * H / BH), y1 = Math.floor((by + 1) * H / BH);
+        var x0 = Math.floor(bx * W / BW), x1 = Math.floor((bx + 1) * W / BW);
+        for (var yy = y0; yy < y1; yy++) {
+          for (var xx = x0; xx < x1; xx++) {
+            es += edge[yy * W + xx];
+            cnt++;
+          }
+        }
+        if (es / cnt >= VG.blockDetailEdge) detailCnt++;
+      }
+    }
+    return {
+      lumMean: lumMean, lumStd: lumStd,
+      edgeMean: edgeSum / edgeCnt,
+      rMean: rSum / n, gMean: gSum / n, bMean: bSum / n,
+      satMean: satSum / n,
+      darkPct: darkCnt / n, brightPct: brightCnt / n,
+      occPct: maxComp / n, detailPct: detailCnt / (BW * BH),
+      diff: diff, gray: gray
+    };
+  }
+
+  /* ---- UI 元素 ---- */
+  var camChip = document.getElementById('camChip');
+  var banner = document.getElementById('banner');
+  var logEl = document.getElementById('log');
+  var video = document.getElementById('video');
+  var canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  window.onerror = function (msg) { setBanner('页面报错：' + msg, 'bad'); };
+
+  function addLog(text) {
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var ss = String(d.getSeconds()).padStart(2, '0');
+    var div = document.createElement('div');
+    div.textContent = hh + ':' + mm + ':' + ss + '  ' + text;
+    logEl.insertBefore(div, logEl.firstChild);
+    while (logEl.children.length > 6) logEl.removeChild(logEl.lastChild);
+  }
+
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      var voices = speechSynthesis.getVoices();
+      var zh = voices.filter(function (v) { return v.lang && v.lang.indexOf('zh') === 0; })[0];
+      if (zh) u.voice = zh;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function setBanner(text, level) {
+    banner.className = level === 'bad' ? 'bad' : level === 'warn' ? 'warn' : '';
+    banner.firstChild.textContent = text;
+  }
+  function setBannerSub(text) { banner.querySelector('.sub').textContent = text; }
+
+  /* ---- 指标面板更新 ---- */
+  function setMetric(id, bid, val, max) {
+    document.getElementById(id).textContent = val;
+    document.getElementById(bid).style.width = Math.min(100, val / max * 100) + '%';
+  }
+  function updateMetricsUI(m) {
+    setMetric('mLum', 'bLum', m.lumMean.toFixed(0), 255);
+    setMetric('mStd', 'bStd', m.lumStd.toFixed(0), 128);
+    setMetric('mEdge', 'bEdge', m.edgeMean.toFixed(1), 64);
+    setMetric('mDiff', 'bDiff', m.diff == null ? '—' : m.diff.toFixed(1), 64);
+    setMetric('mDark', 'bDark', (m.darkPct * 100).toFixed(0) + '%', 1);
+    setMetric('mBright', 'bBright', (m.brightPct * 100).toFixed(0) + '%', 1);
+    setMetric('mOcc', 'bOcc', ((m.occPct || 0) * 100).toFixed(0) + '%', 1);
+    setMetric('mDet', 'bDet', ((m.detailPct || 0) * 100).toFixed(0) + '%', 1);
+  }
+
+  /* ---- 降级联动：状态变化 → 播报 + 提示降级策略 ---- */
+  VG.onAnomaly = function (key) {
+    var txt = VG.ANOMALY_TEXT[key];
+    setBanner('⚠️ ' + txt, 'bad');
+    setBannerSub('视觉导航已降级：由 GPS + 路线语音播报接管，跌倒检测不受影响。请调整摄像头。');
+    addLog('⚠️ ' + txt);
+    speak(txt + '。视觉导航已降级，已切换到 GPS 与路线语音播报，跌倒检测不受影响。');
+  };
+  VG.onRecover = function () {
+    setBanner('✅ 画面正常，视觉导航可用', 'ok');
+    setBannerSub('');
+    addLog('✅ 画面恢复正常，重新接入视觉导航');
+    speak('画面已恢复正常，视觉导航恢复。');
+  };
+
+  /* ---- 摄像头管线：2 帧/秒本地分析 ---- */
+  var camRunning = false, loopTimer = null, prevGray = null, lastMetrics = null;
+  var videoOff = document.getElementById('videoOff');
+  var camToggle = document.getElementById('camToggle');
+
+  function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setBanner('当前环境不支持摄像头（需 HTTPS 或 file:// 打开）。可用下方模拟按钮演示。', 'warn');
+      return;
+    }
+    var constraints = { video: { facingMode: 'environment', width: { ideal: 640 } }, audio: false };
+    navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+      video.srcObject = stream;
+      camRunning = true;
+      videoOff.style.display = 'none';
+      camChip.textContent = '📷 运行中';
+      camToggle.textContent = '⏹ 关闭摄像头';
+      setBanner('摄像头已开启，正在质检画面…', 'ok');
+      addLog('📷 摄像头已开启（本地质检，画面上传为零）');
+      loopTimer = setInterval(analyzeFrame, 300);
+    }).catch(function (err) {
+      camRunning = false;
+      var msg = err.name === 'NotAllowedError' ? '未授权摄像头，可用下方 🧪 按钮演示'
+              : err.name === 'NotFoundError' ? '未检测到摄像头，可用下方 🧪 按钮演示'
+              : '摄像头不可用（' + err.name + '），可用下方 🧪 按钮演示';
+      setBanner(msg, 'warn');
+      addLog('📷 ' + msg);
+    });
+  }
+
+  function stopCamera() {
+    camRunning = false;
+    if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(function (t) { t.stop(); });
+      video.srcObject = null;
+    }
+    prevGray = null;
+    videoOff.style.display = 'block';
+    camChip.textContent = '📷 未开启';
+    camToggle.textContent = '📷 开启摄像头';
+  }
+
+  camToggle.addEventListener('click', function () {
+    camRunning ? stopCamera() : startCamera();
+  });
+
+  function analyzeFrame() {
+    if (!camRunning || video.readyState < 2) return;
+    ctx.drawImage(video, 0, 0, W, H);
+    var data = ctx.getImageData(0, 0, W, H);
+    var m = computeMetrics(data, prevGray);
+    prevGray = m.gray;
+    updateMetricsUI(m);
+    vgFeed(m, Date.now(), lastMetrics);
+    lastMetrics = m;
+  }
+
+  /* ---- 模拟异常：注入合成指标帧（HTTP/无摄像头环境演示用） ---- */
+  function simAnomaly(frames) {
+    var i = 0, prev = null;
+    var iv = setInterval(function () {
+      if (i >= frames.length) { clearInterval(iv); return; }
+      var m = Object.assign({}, frames[i]);
+      m.diff = m.diff == null ? 8 : m.diff;  // 默认非冻结
+      updateMetricsUI(m);
+      vgFeed(m, Date.now(), prev);
+      prev = m;
+      i++;
+    }, 300);
+  }
+  // 合成帧模板：[亮度, 对比度, 边缘, r, b, 亮部占比, 帧差, 遮挡块占比, 细节块占比]
+  function synth(lum, std, edge, r, b, bright, diff, occPct, detailPct) {
+    return { lumMean: lum, lumStd: std, edgeMean: edge, rMean: r, gMean: (r + b) / 2, bMean: b,
+             darkPct: lum < 50 ? 0.5 : 0, brightPct: bright, diff: diff,
+             occPct: occPct || 0, detailPct: detailPct || 0 };
+  }
+  var SIM_NORMAL  = synth(120, 45, 40, 120, 115, 0.05, 8, 0, 0.9);   // 清晰正常画面
+  var SIM_SKIN    = synth(130, 22, 15, 160, 95, 0.1);                // 手离镜头10~20cm（肤色主导+手指轮廓）
+  var SIM_PARTIAL = synth(130, 40, 35, 125, 118, 0.05, 8, 0.08, 0.9); // 局部遮挡（全帧均值正常，仅边缘连通域异常）
+  var SIM_CLOTH   = synth(25, 5, 3, 30, 28, 0);                      // 衣物压住镜头（全黑无细节）
+  var SIM_NIGHT   = synth(20, 6, 15, 20, 18, 0);                     // 夜间街道（暗但有结构）
+  var SIM_OVER    = synth(225, 10, 3, 230, 235, 0.7);                // 过曝/逆光
+  var SIM_FROZEN  = synth(120, 40, 25, 120, 110, 0.1, 0.5);          // 画面冻结
+  var SIM_SKY     = synth(160, 12, 3, 110, 170, 0.2);                // 镜头朝向天空
+  var SIM_BLUR    = synth(120, 30, 6, 120, 115, 0.05);               // 晃动模糊（有对比无锐度）
+
+  document.getElementById('simOcc').addEventListener('click', function () {
+    addLog('🧪 模拟：手遮挡镜头');
+    simAnomaly([SIM_NORMAL, SIM_SKIN, SIM_SKIN, SIM_SKIN]);
+  });
+  document.getElementById('simPartial').addEventListener('click', function () {
+    addLog('🧪 模拟：镜头部分被遮挡');
+    simAnomaly([SIM_PARTIAL, SIM_PARTIAL, SIM_PARTIAL, SIM_PARTIAL]);
+  });
+  document.getElementById('simDark').addEventListener('click', function () {
+    addLog('🧪 模拟：夜间光线不足');
+    simAnomaly([SIM_NIGHT, SIM_NIGHT, SIM_NIGHT, SIM_NIGHT]);
+  });
+  document.getElementById('simCloth').addEventListener('click', function () {
+    addLog('🧪 模拟：衣物压住镜头');
+    simAnomaly([SIM_CLOTH, SIM_CLOTH, SIM_CLOTH, SIM_CLOTH]);
+  });
+  document.getElementById('simBlur').addEventListener('click', function () {
+    addLog('🧪 模拟：晃动模糊');
+    simAnomaly([SIM_NORMAL, SIM_BLUR, SIM_BLUR, SIM_BLUR]);
+  });
+  document.getElementById('simOver').addEventListener('click', function () {
+    addLog('🧪 模拟：过曝/逆光');
+    simAnomaly([SIM_OVER, SIM_OVER, SIM_OVER, SIM_OVER]);
+  });
+  document.getElementById('simFrozen').addEventListener('click', function () {
+    addLog('🧪 模拟：画面冻结');
+    simAnomaly([SIM_FROZEN, SIM_FROZEN, SIM_FROZEN, SIM_FROZEN, SIM_FROZEN, SIM_FROZEN]);
+  });
+  document.getElementById('simSky').addEventListener('click', function () {
+    addLog('🧪 模拟：镜头朝向天空');
+    simAnomaly([SIM_SKY, SIM_SKY, SIM_SKY, SIM_SKY]);
+  });
+  document.getElementById('simNormal').addEventListener('click', function () {
+    addLog('🟢 模拟：画面恢复正常');
+    simAnomaly([SIM_NORMAL, SIM_NORMAL, SIM_NORMAL, SIM_NORMAL]);
+  });
+
+  /* ---- 初始化 ---- */
+  (function init() {
+    if (!window.isSecureContext) {
+      setBanner('⚠️ 当前非安全环境，摄像头不可用；可用下方 🧪 按钮演示全部异常流程。', 'warn');
+    } else {
+      startCamera();  // 自动尝试开启（file:// 双击打开在 Chrome 下即安全环境）
+    }
+  })();
+</script>
+</body>
+</html>
