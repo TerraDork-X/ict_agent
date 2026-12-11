@@ -395,12 +395,12 @@
     alarmEl.classList.add('show');
     var n = 15;
     alarmCount.textContent = n;
-    speak(reason + '！15秒后将自动呼叫紧急联系人，若无需帮助请按绿色按钮取消。');
+    speak(reason + '！15秒后将显示求助按钮，若无需帮助请按绿色按钮取消。');
     try { if (navigator.vibrate) navigator.vibrate([300, 100, 300]); } catch (e) {}
     alarmTimer = setInterval(function () {
       n--;
       alarmCount.textContent = n;
-      if (n === 5) speak('还剩5秒自动呼叫紧急联系人。');
+      if (n === 5) speak('还剩5秒显示求助按钮。');
       if (n <= 0) { clearInterval(alarmTimer); fireAlarm(); }
     }, 1000);
   }
@@ -416,17 +416,15 @@
 
   function fireAlarm() {
     alarmCount.textContent = '已触发';
-    alarmHint.textContent = '正在为你呼叫：' + EMERGENCY_PHONE;
+    alarmHint.textContent = '请选择拨打电话或发送短信：' + EMERGENCY_PHONE;
     alarmCancel.style.display = 'none';
     alarmActions.style.display = 'flex';
     alarmPhone.textContent = EMERGENCY_PHONE;
-    speak('已触发紧急求助！正在呼叫紧急联系人 ' + EMERGENCY_PHONE + '。', true);
+    speak('已触发紧急求助！请点按钮联系紧急联系人 ' + EMERGENCY_PHONE + '。', true);
     try { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); } catch (e) {}
-    addLog('🚨 告警触发，呼叫 ' + EMERGENCY_PHONE);
+    addLog('🚨 告警触发，等待确认联系 ' + EMERGENCY_PHONE);
     tryLocate(); // 告警时再抓一次最新位置
-    // 自动尝试拉起系统拨号盘/短信（浏览器可能拦截弹窗 → 下方按钮可手动点）
-    try { window.open('tel:' + EMERGENCY_PHONE, '_blank'); } catch (e) {}
-    try { window.open(buildSmsUrl(), '_blank'); } catch (e) {}
+
   }
 
   alarmCancel.addEventListener('click', function () { closeAlarm('已取消求助。'); });

@@ -20,6 +20,10 @@ def main():
         with urlopen(base, timeout=10) as r:
             assert "视频辅助" in r.read().decode()
 
+        for path in ("/navigation", "/camera-check", "/fall-alert"):
+            with urlopen(base + path, timeout=10) as r:
+                assert r.status == 200 and r.headers.get_content_type() == "text/html"
+
         def post(path, session="", data=b"", auth=token):
             req = Request(base + path, data=data, headers={"Authorization": "Bearer " + auth,
                           "X-Session": session}, method="POST")
@@ -43,6 +47,7 @@ def main():
             for index in range(2):
                 record = post("/frame", session, photo)
                 assert record["frame"] == index and isinstance(record["objects"], int)
+                assert record["signal_candidate"] in (None, "红灯", "绿灯", "白色行人灯")
                 print(mode, record)
             post("/end", session)
             rejected(409, "/frame", session, photo)

@@ -32,8 +32,15 @@
 
 项目组准备一台 Linux 主机、已解析至该主机的域名和公网 80/443 端口。下列路径对应本目录 deploy 中的部署配置。手机只需要 Safari。一次支持一部手机识别。
 
-1. 管理员建立 visionguide 服务用户和它可写的主目录，从 dyx 分支将 visionguide 目录部署到 /opt/visionguide。把本地 models 中的两个 YOLO 权重放在服务器同名目录，保留 crosswalk 中的权重。在服务器用 Python 3.11 创建 .venv，安装仓库 requirements.txt，先运行 .venv/bin/python mobile/smoke.py 复测两种模式。Linux 上 OpenCV 如缺少 libGL.so.1，安装系统的 libgl1。
+1. 管理员建立 visionguide 服务用户和它可写的主目录，从 main 分支部署完整仓库，例如放到 /opt/ict_agent，使 visionguide、mxy 和三个网页保留原有相对路径。把本地 models 中的两个 YOLO 权重放在服务器同名目录，保留 crosswalk 中的权重。在服务器用 Python 3.11 创建 .venv，安装仓库 requirements.txt，先运行 .venv/bin/python mobile/smoke.py 复测两种模式。Linux 上 OpenCV 如缺少 libGL.so.1，安装系统的 libgl1。
 2. 用 openssl rand -hex 32 生成随机配对码。在仅管理员可读的 /etc/visionguide.env 中写入 VISIONGUIDE_PAIRING_TOKEN=生成值。部署服务沿用该配对码，重启后原链接继续有效。
 3. 把 deploy/visionguide.service 放入 /etc/systemd/system，再执行 sudo systemctl daemon-reload 和 sudo systemctl enable --now visionguide。
 4. 安装 Caddy，将 deploy/Caddyfile 中的演示域名换成自己的域名，放入 /etc/caddy/Caddyfile，启动或重载 Caddy。云安全组允许公网 TCP 80、443，识别服务的 8765 只监听本机。
 5. 给试用者发送 https://实际域名/#配对码。iPhone 关闭 Wi-Fi，用 Safari 打开链接并允许摄像头。开启 VoiceOver 检查两个场景、开始、重听、结束和断网提示。已购买服务器、完成域名配置后才能做这一步外网验收。
+
+## 三个分支在 Safari 的入口
+
+- DYX 提供盲道、障碍物、斑马线及风险语音。
+- MXY 的路口灯候选检测复用同一帧和 DYX 斑马线端点。当斑马线位置可靠且匹配到单一候选时，在路口模式显示颜色。颜色是待核实的画面信息。
+- XCQ 的步行导航、镜头状态检查和跌倒求助从首页打开。高德导航需要可用的应用配置及定位权限。镜头检查使用摄像头，跌倒页使用手机动作权限，求助由用户点按确认。
+- MXY 中的离线训练、倒计时实验和 Swift 原型保留在仓库内。Safari 联调使用上面的现有走通路径。

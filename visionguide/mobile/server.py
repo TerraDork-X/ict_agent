@@ -18,9 +18,24 @@ from PIL import Image, UnidentifiedImageError
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+REPO = ROOT.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "crosswalk")]
 from main import VisionSession, load_models
 from fusion import Guidance, analyze, load_crosswalk
+
+sys.path.append(str(REPO / "mxy" / "crosswalk_dyx_local"))
+from crosswalk_signal_candidates import candidates
+from crosswalk_signal_review import review
+
+
+def signal_candidate(frame, crossing):
+    if crossing["region_status"] != "estimated":
+        return None
+    lights = candidates(frame)
+    _, index, _ = review(crossing["endpoints_px"], [light["box"] for light in lights], frame.shape)
+    return {"red": "红灯", "green": "绿灯", "walk_white": "白色行人灯"}.get(
+        lights[index]["state"]) if index is not None else None
+
 
 
 class Problem(Exception):
@@ -69,6 +84,7 @@ class Calls:
                 raise Problem(404, "地址不存在。")
             frame = decode(data)
             stamp = round(now * 1000)
+            signal = None
             if self.mode == "crosswalk":
                 record, _ = analyze(self.session, self.crosswalk, frame, self.flip, stamp,
                                     (.045, .18), self.guidance, plot=False)
@@ -76,6 +92,7 @@ class Calls:
                 status = crossing["region_status"]
                 cue = crossing["guidance"]["announcement"]
                 speech = cue["text"] if cue else None
+                signal = signal_candidate(frame, crossing)
             else:
                 record, _ = self.session.process(frame, stamp)
                 status = record["scene"]["tactile_state"]
@@ -88,7 +105,8 @@ class Calls:
                     speech, self.last_spoken, self.spoken_at = message, message, now
             self.last_seen = time.monotonic()
             return {"frame": record["frame"], "status": status, "speech": speech,
-                    "objects": record["obstacle"]["count"], "tactile": record["tactile"]["count"]}
+                    "objects": record["obstacle"]["count"], "tactile": record["tactile"]["count"],
+                    "signal_candidate": signal}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -109,7 +127,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         paths = {"/": ("index.html", "text/html; charset=utf-8"),
-                 "/app.js": ("app.js", "text/javascript; charset=utf-8")}
+                 "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                 "/navigation": ("../../index.html", "text/html; charset=utf-8"),
+                 "/camera-check": ("../../camera.html", "text/html; charset=utf-8"),
+                 "/fall-alert": ("../../fall.html", "text/html; charset=utf-8")}
         if self.path not in paths:
             return self.reply(404, {})
         name, mime = paths[self.path]

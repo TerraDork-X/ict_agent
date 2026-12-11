@@ -70,7 +70,8 @@ async function step(call) {
     if (data.speech) announce(data.speech);
     else lastNotice = status;
   }
-  info.textContent = "已分析 " + (data.frame + 1) + " 帧 · 本帧检测目标 " + data.objects + " 个 · 往返 " + delay + " 毫秒";
+  info.textContent = "已分析 " + (data.frame + 1) + " 帧 · 本帧检测目标 " + data.objects + " 个 · 往返 " + delay + " 毫秒" +
+    (mode.value === "crosswalk" ? " · 行人灯候选 " + (data.signal_candidate || "无法确认") : "");
 }
 async function start() {
   const call = {controller:new AbortController()};

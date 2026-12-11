@@ -4,9 +4,9 @@ After=network.target
 
 [Service]
 User=visionguide
-WorkingDirectory=/opt/visionguide
+WorkingDirectory=/opt/ict_agent/visionguide
 EnvironmentFile=/etc/visionguide.env
-ExecStart=/opt/visionguide/.venv/bin/python mobile/server.py
+ExecStart=/opt/ict_agent/visionguide/.venv/bin/python mobile/server.py
 Restart=on-failure
 PrivateTmp=true
 NoNewPrivileges=true
