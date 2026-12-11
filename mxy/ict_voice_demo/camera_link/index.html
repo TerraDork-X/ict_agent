@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手机相机联调</title>
+<style>body{font:1rem system-ui;margin:24px auto;padding:0 16px;max-width:520px;color:#151a22}button{padding:12px 18px;color:white;background:#174a87;border:0;border-radius:8px;font:inherit}img{width:100%;max-height:55vh;object-fit:contain}</style>
+<h1>手机相机联调</h1>
+<button id="shoot">用后置相机拍一张</button>
+<input type="file" id="camera" accept="image/*" capture="environment" hidden>
+<p id="status" role="status">等待拍照</p><canvas id="preview" hidden style="width:100%;height:auto"></canvas>
+<script>
+const camera = document.querySelector('#camera');
+const status = document.querySelector('#status');
+const preview = document.querySelector('#preview');
+document.querySelector('#shoot').onclick = () => camera.click();
+camera.onchange = async () => {
+  const file = camera.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    status.textContent = '正在发送';
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 1280 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .85));
+    if (!jpeg) throw new Error('JPEG conversion failed');
+    preview.width = canvas.width; preview.height = canvas.height;
+    const ctx = preview.getContext("2d"); ctx.drawImage(canvas, 0, 0);
+    preview.hidden = false;
+    const response = await fetch('/frame', {method: 'POST', body: jpeg});
+    if (!response.ok) throw new Error(String(response.status));
+    const {bytes, candidate, endpoints, box} = await response.json();
+    ctx.lineWidth = Math.max(3, canvas.width / 220);
+    if (endpoints) {
+      ctx.strokeStyle = '#00b5e7';
+      ctx.beginPath();
+      ctx.moveTo(endpoints[0][0]*canvas.width, endpoints[0][1]*canvas.height);
+      ctx.lineTo(endpoints[1][0]*canvas.width, endpoints[1][1]*canvas.height);
+      ctx.stroke();
+    }
+    if (box) {
+      const [x,y,r,b] = box;
+      ctx.strokeStyle = '#51ff68';
+      ctx.strokeRect(x*canvas.width, y*canvas.height, (r-x)*canvas.width, (b-y)*canvas.height);
+    }
+    status.textContent = '电脑已收到画面 · ' + Math.round(bytes / 1024) + ' KB' + (candidate === undefined ? '' : candidate ? ' · 候选灯态：' + ({red:'红灯',green:'绿灯',walk_white:'白色行人灯'}[candidate] || '待核对') + '（归属待确认）' : ' · 暂无法确认行人灯');
+  } catch {
+    status.textContent = '发送失败，请重拍并确认手机和电脑在同一局域网。';
+  } finally {
+    URL.revokeObjectURL(url);
+    camera.value = '';
+  }
+};
+</script></html>
+

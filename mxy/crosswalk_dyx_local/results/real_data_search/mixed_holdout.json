@@ -1,0 +1,181 @@
+[
+  {
+    "file": "john_IMG_2090.jpg",
+    "gt_current_crosswalk": "red",
+    "secondary_evidence": "far green small",
+    "target_candidate": "red",
+    "other_candidate": null,
+    "selected_state": null,
+    "status": "insufficient_evidence",
+    "lights": [
+      {
+        "state": "red",
+        "box": [
+          469,
+          78,
+          484,
+          98
+        ],
+        "source": "compact_icon_housing"
+      }
+    ],
+    "crosswalk": [
+      [
+        542.4019618034363,
+        246.39955347776413
+      ],
+      [
+        1.2166645545512438,
+        508.4215802550316
+      ]
+    ],
+    "manual_box_comparison": {
+      "lamp_boxes": [
+        [
+          466,
+          75,
+          486,
+          101
+        ],
+        [
+          53,
+          127,
+          74,
+          151
+        ]
+      ],
+      "status": "geometry_candidate",
+      "selected_index": 0,
+      "distance": [
+        0.07580132625963046,
+        0.5466917372185346
+      ]
+    }
+  },
+  {
+    "file": "john_IMG_1024.jpg",
+    "gt_current_crosswalk": "red",
+    "secondary_evidence": "green phase display",
+    "target_candidate": null,
+    "other_candidate": null,
+    "selected_state": null,
+    "status": "insufficient_evidence",
+    "lights": [],
+    "crosswalk": [
+      [
+        512.0009708404541,
+        210.52833223342896
+      ],
+      [
+        28.2491122931242,
+        606.2507026791573
+      ]
+    ],
+    "manual_box_comparison": {
+      "lamp_boxes": [
+        [
+          535,
+          120,
+          554,
+          145
+        ],
+        [
+          675,
+          70,
+          705,
+          99
+        ]
+      ],
+      "status": "geometry_candidate",
+      "selected_index": 0,
+      "distance": [
+        0.037099348355646,
+        0.20319523876660492
+      ]
+    }
+  },
+  {
+    "file": "heon_IMG_0971.JPG",
+    "gt_current_crosswalk": "red",
+    "secondary_evidence": "green countdown with icon",
+    "target_candidate": "red",
+    "other_candidate": null,
+    "selected_state": null,
+    "status": "insufficient_evidence",
+    "lights": [
+      {
+        "state": "red",
+        "box": [
+          468,
+          131,
+          483,
+          148
+        ],
+        "source": "compact_icon_housing"
+      }
+    ],
+    "crosswalk": [
+      [
+        421.896155834198,
+        271.90576100349426
+      ],
+      [
+        121.63551396131516,
+        555.5281909704208
+      ]
+    ],
+    "manual_box_comparison": {
+      "lamp_boxes": [
+        [
+          465,
+          128,
+          483,
+          151
+        ],
+        [
+          708,
+          106,
+          742,
+          150
+        ]
+      ],
+      "status": "geometry_candidate",
+      "selected_index": 0,
+      "distance": [
+        0.05947927416187443,
+        0.34600895452717123
+      ]
+    }
+  },
+  {
+    "file": "john_IMG_2217.jpg",
+    "gt_current_crosswalk": "red",
+    "secondary_evidence": "green object too small to confirm type",
+    "target_candidate": "red",
+    "other_candidate": null,
+    "selected_state": null,
+    "status": "insufficient_evidence",
+    "lights": [
+      {
+        "state": "red",
+        "box": [
+          566,
+          84,
+          584,
+          105
+        ],
+        "source": "compact_icon_housing"
+      }
+    ],
+    "crosswalk": [
+      [
+        536.5947575569153,
+        208.03599759936333
+      ],
+      [
+        -0.445614293217659,
+        531.636913061142
+      ]
+    ]
+  }
+]

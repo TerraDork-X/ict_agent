@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>视障出行辅助 · 无障碍路线规划 Demo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+  #panel {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px; align-items: center;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.15); z-index: 10;
+  }
+  #dest {
+    flex: 1; font-size: 17px; padding: 14px 12px;
+    border: 2px solid #1677ff; border-radius: 12px; outline: none; min-width: 0;
+  }
+  #dest:focus { border-color: #0958d9; }
+  .btn {
+    font-size: 17px; padding: 14px 16px; border: none; border-radius: 12px;
+    background: #1677ff; color: #fff; cursor: pointer; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { background: #0958d9; }
+  .btn.ghost { background: #f0f0f0; color: #333; }
+  #status {
+    position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10;
+    background: rgba(0,0,0,0.75); color: #fff;
+    padding: 10px 14px; border-radius: 10px; font-size: 15px;
+    display: none; max-height: 40%; overflow: auto; white-space: pre-wrap;
+  }
+  /* ---- 无障碍评估结果卡片 ---- */
+  #routeCard {
+    position: absolute; left: 12px; right: 12px; z-index: 9;
+    bottom: calc(126px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,0.97); color: #222;
+    border-radius: 12px; padding: 10px 12px; display: none;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.18); max-height: 36%; overflow: auto;
+  }
+  /* ---- 出行方式切换 ---- */
+  #modeRow {
+    position: absolute; left: 12px; right: 12px; z-index: 11;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px;
+  }
+  #modeRow button {
+    flex: 1; font-size: 15px; padding: 10px; border-radius: 10px;
+    border: none; cursor: pointer; background: rgba(255,255,255,0.92); color: #333;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+  }
+  #modeRow button.active { background: #1677ff; color: #fff; }
+  #routeCard .rec { font-size: 15px; font-weight: bold; padding: 2px 0 6px; }
+  #routeCard .badge {
+    font-size: 11px; background: #fff1f0; color: #f5222d;
+    border: 1px solid #ffccc7; border-radius: 4px; padding: 1px 5px; margin-right: 4px;
+  }
+  #routeCard .row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; padding: 7px 6px; border-top: 1px solid #eee; cursor: pointer;
+    line-height: 1.4;
+  }
+  #routeCard .row.active { background: #e8f1ff; border-radius: 6px; }
+  #routeCard .legend { font-size: 11px; color: #999; padding: 6px 4px 0; }
+  #routeCard .guideBtns { display: flex; gap: 8px; padding: 8px 0 2px; }
+  #routeCard .guideBtn {
+    flex: 1; font-size: 13px; padding: 9px 4px; border: none; border-radius: 8px;
+    background: #1677ff; color: #fff; cursor: pointer;
+  }
+  #routeCard .guideBtn.stop { background: #f5222d; }
+  #dataModeBtn { padding: 14px 8px; font-size: 15px; }
+  #ver {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 5; font-size: 11px; color: #666;
+    background: rgba(255,255,255,0.8); padding: 2px 8px; border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="status" aria-live="polite"></div>
+<div id="ver" title="页面版本">v7</div>
+<div id="routeCard"></div>
+<div id="modeRow">
+  <button id="modeWalk" class="active">🚶 步行</button>
+  <button id="modeTransit">🚌 公交</button>
+</div>
+<div id="panel">
+  <input id="dest" type="text" placeholder="输入目的地，如：清华大学西门">
+  <button class="btn ghost" id="voiceBtn" title="语音输入">🎤</button>
+  <button class="btn ghost" id="dataModeBtn" title="无障碍数据源切换：真实OSM/演示数据/关闭">🧪 真实</button>
+  <button class="btn" id="goBtn">开始规划</button>
+</div>
+
+<script>
+  // 安全密钥：必须在 SDK 加载前设置
+  window._AMapSecurityConfig = { securityJsCode: 'dc45c05a3b84fe3b298f5dac37b817ac' };
+</script>
+<script src="https://webapi.amap.com/maps?v=2.0&key=53b7f52dd7de8eb78e07512059f609c2&plugin=AMap.Walking,AMap.Geolocation,AMap.Geocoder,AMap.Transfer"></script>
+<script>
+
+  var map, walking, geocoder;
+  var startLngLat = null;
+  var startMarker = null;
+  var routeLine = null;
+  var endMarker = null;
+
+  var statusEl = document.getElementById('status');
+  var destInput = document.getElementById('dest');
+  var goBtn = document.getElementById('goBtn');
+  var voiceBtn = document.getElementById('voiceBtn');
+
+  /* ---- 错误自报：任何 JS 报错都显示到状态条 ---- */
+  window.onerror = function (msg, src, line) {
+    showStatus('页面报错：' + msg + '（' + (src||'').split('/').pop() + ' 第' + line + '行）', false);
+  };
+
+  function showStatus(msg, speakIt) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = msg;
+    if (speakIt) speak(msg);
+  }
+
+  /* ---------- 语音播报 ---------- */
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      var voices = speechSynthesis.getVoices();
+      var zh = voices.filter(function(v){ return v.lang && v.lang.indexOf('zh') === 0; })[0];
+      if (zh) u.voice = zh;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- 地图初始化 ---------- */
+  var mapReady = false;
+
+  if (typeof AMap === 'undefined') {
+    showStatus('高德地图 SDK 加载失败，地图无法使用。\n请依次检查：\n① 服务器在跑：python3 -m http.server 8080\n② 用 http://' + location.host + '/ 访问（不要双击 index.html）\n③ 本机 IP 变了的话，去高德控制台改 Key 白名单', true);
+  } else {
+    map = new AMap.Map('map', { viewMode: '2D', zoom: 15, center: [116.3913, 39.9075] });
+  }
+
+  if (map) {
+    map.on('complete', function () {
+      mapReady = true;
+      // 兜底加载插件（URL 参数没加载成功时再试一次）
+      AMap.plugin(['AMap.Walking', 'AMap.Geolocation', 'AMap.Geocoder', 'AMap.Transfer'], function () {
+        showStatus('地图已就绪。正在尝试定位…', false);
+        locateUser();
+      });
+    });
+    // 白名单不匹配时 SDK 会一直不触发 complete → 主动提示
+    setTimeout(function () {
+      if (!mapReady) {
+        showStatus('地图迟迟未就绪：大概率是高德 Key 白名单和当前地址不匹配。\n当前地址：' + location.origin + '\n请去高德控制台把 Key① 的白名单改成这个地址（本机 IP 查：ipconfig getifaddr en0）', true);
+      }
+    }, 10000);
+  }
+
+  /* ---------- 定位（自动 → 手动点选兜底） ---------- */
+  function locateUser() {
+    try {
+      var geo = new AMap.Geolocation({ enableHighAccuracy: true, timeout: 8000 });
+      geo.getCurrentPosition(function (status, result) {
+        if (status === 'complete' && result && result.position) {
+          setStart(new AMap.LngLat(result.position.lng, result.position.lat));
+          showStatus('定位成功，已设为起点。输入目的地，点「开始规划」。', true);
+        } else {
+          fallbackManualStart('自动定位失败（' + (status || '未知') + '）。请点击地图标记你的起点。');
+        }
+      });
+    } catch (e) {
+      fallbackManualStart('定位不可用（' + e.message + '）。请点击地图标记你的起点。');
+    }
+  }
+
+  function fallbackManualStart(msg) {
+    showStatus(msg, true);
+    map.on('click', function (e) {
+      setStart(e.lnglat);
+      showStatus('起点已设置。输入目的地，点「开始规划」。', true);
+    });
+  }
+
+  function setStart(lngLat) {
+    startLngLat = lngLat;
+    if (startMarker) map.remove(startMarker);
+    startMarker = new AMap.Marker({ position: lngLat, title: '我的位置' });
+    map.add(startMarker);
+    map.setZoomAndCenter(16, lngLat);
+  }
+
+  /* ---------- 语音输入 ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    voiceBtn.addEventListener('click', function () {
+      var rec = new SR();
+      rec.lang = 'zh-CN';
+      rec.interimResults = false;
+      rec.onresult = function (e) {
+        destInput.value = e.results[0][0].transcript;
+        showStatus('已识别目的地：' + destInput.value + '，点「开始规划」。', true);
+      };
+      rec.onerror = function (e) {
+        showStatus('语音识别失败（' + e.error + '），请直接输入目的地。', false);
+      };
+      showStatus('请说出目的地…', false);
+      rec.start();
+    });
+  } else {
+    voiceBtn.style.display = 'none';
+  }
+
+  /* ---------- 路线规划 ---------- */
+  goBtn.addEventListener('click', planRoute);
+  destInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') planRoute();
+  });
+
+  function planRoute() {
+    var dest = destInput.value.trim();
+    if (!dest) { showStatus('请先输入目的地。', true); return; }
+    if (!startLngLat) {
+      showStatus('还没有起点：请先在地图上点击你的位置。', true);
+      return;
+    }
+    showStatus('正在查找目的地…', false);
+
+    try {
+      geocoder = new AMap.Geocoder({ city: '全国' });
+    } catch (e) {
+      showStatus('地理编码插件不可用：' + e.message, false);
+      return;
+    }
+
+    geocoder.getLocation(dest, function (status, result) {
+      if (status !== 'complete' || !result.geocodes || !result.geocodes.length) {
+        showStatus('没找到这个目的地（' + (result && result.info ? result.info : status) + '），换个说法试试。', true);
+        return;
+      }
+      var g = result.geocodes[0].location;
+      var destLngLat = new AMap.LngLat(g.lng, g.lat);
+      lastDestLngLat = destLngLat;
+      lastDestName = dest;
+      showStatus('目的地已找到，正在规划' + (travelMode === 'transit' ? '公交' : '步行') + '路线…', false);
+
+      if (travelMode === 'transit') {
+        planTransitRoute(destLngLat, dest);
+        return;
+      }
+
+      getRoutes(startLngLat, destLngLat).then(function (routes) {
+        showStatus('已找到 ' + routes.length + ' 条步行路线，正在评估盲道覆盖情况…', false);
+        return evaluateRoutes(routes).then(function (result) {
+          drawRoute(result.best.route, dest);
+          drawAnnotations(result.best);
+          renderRouteCard(result);
+          speakSummary(result);
+          showStatus(briefText(result.best), true);
+        }).catch(function (err) {
+          showStatus('无障碍评估不可用（' + err.message + '），已按普通步行路线规划。', true);
+          drawRoute(routes[0], dest);
+        });
+      }).catch(function (err) {
+        showStatus('路线规划失败：' + err.message, true);
+      });
+    });
+  }
+
+  /* ============================================================
+     AgentArts 接入点
+     比赛架构：网页 → AgentArts 路线规划 Agent（挂高德官方 MCP + 知识库）
+     → 返回无障碍路线。当前为占位实现：直连高德步行规划（返回全部方案），
+     无障碍评估见下方 evaluateRoutes()，未来整体迁移进 Agent。
+     ============================================================ */
+  function getRoutes(start, dest) {
+    return new Promise(function (resolve, reject) {
+      try {
+        walking = new AMap.Walking({ map: map });
+      } catch (e) {
+        reject(new Error('步行规划插件不可用：' + e.message));
+        return;
+      }
+      walking.search(start, dest, function (status, result) {
+        if (status === 'complete' && result.routes && result.routes.length) {
+          resolve(result.routes);   // 全部候选路线，交由无障碍评估挑选
+        } else {
+          var info = result && result.info ? result.info : status;
+          reject(new Error(status + '（' + info + '）'));
+        }
+      });
+    });
+  }
+
+  /* ---------- 路线绘制 + 语音摘要 ---------- */
+  function drawRoute(route, destName) {
+    if (routeLine) map.remove(routeLine);
+    if (endMarker) map.remove(endMarker);
+
+    var path = route.steps ? route.steps.reduce(function (acc, s) {
+      return acc.concat(s.path || []);
+    }, []) : [];
+    if (!path.length && route.path) path = route.path;
+
+    var end = path.length ? path[path.length - 1] : null;
+    if (end) {
+      endMarker = new AMap.Marker({ position: end, title: destName });
+      map.add(endMarker);
+    }
+    if (path.length) {
+      routeLine = new AMap.Polyline({
+        path: path, strokeColor: '#1677ff', strokeWeight: 7, borderWeight: 0, showDir: true
+      });
+      map.add(routeLine);
+      map.setFitView([routeLine, startMarker, endMarker].filter(Boolean));
+    }
+
+    var km = (route.distance / 1000).toFixed(1);
+    var min = Math.round(route.duration / 60);
+    showStatus('已规划：全程 ' + km + ' 公里，步行约 ' + min + ' 分钟。', true);
+  }
+
+  /* ============================================================
+     无障碍评估（模块01 核心）
+     数据源：OpenStreetMap Overpass（免费开放数据，浏览器直连）——
+       盲道 tactile_paving=yes（高德公开 API 暂无无障碍数据）
+     流程：对每条候选路线采样点 → 查询沿途盲道 → 打分排序
+       → 推荐盲道覆盖最优路线 + 地图标注 + 语音解释。
+     三种数据模式：真实 / 演示（OSM 无数据时自动降级并明确标注）/ 关。
+     未来迁移：本逻辑即 AgentArts 路线规划 Agent 的提示词+知识库+工具调用内容。
+     ============================================================ */
+  var dataMode = 'real';   // real | demo | off
+  var routeCard = document.getElementById('routeCard');
+  var annoOverlays = [];
+  var OSM_URL = 'https://overpass-api.de/api/interpreter';
+
+  var dataModeBtn = document.getElementById('dataModeBtn');
+  var MODE_LABEL = { real: '🧪 真实', demo: '🧪 演示', off: '🧪 关' };
+  dataModeBtn.addEventListener('click', function () {
+    dataMode = dataMode === 'real' ? 'demo' : dataMode === 'demo' ? 'off' : 'real';
+    dataModeBtn.textContent = MODE_LABEL[dataMode];
+    speak('无障碍数据模式：' + (dataMode === 'real' ? '真实数据' : dataMode === 'demo' ? '演示数据' : '关闭无障碍标注'));
+  });
+
+  /* ---- 工具：距离 / 路线采样点 ---- */
+  function distM(a, b) {
+    var R = 6371000;
+    var dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(s));
+  }
+
+  function sampleRoutePoints(route) {
+    var path = route.steps ? route.steps.reduce(function (acc, s) {
+      return acc.concat(s.path || []);
+    }, []) : [];
+    if (!path.length && route.path) path = route.path;
+    var pts = [];
+    var step = Math.max(1, Math.floor(path.length / 15));
+    for (var i = 0; i < path.length; i += step) pts.push(path[i]);
+    if (pts.length && pts[pts.length - 1] !== path[path.length - 1]) pts.push(path[path.length - 1]);
+    return pts;
+  }
+
+  /* ---- OSM Overpass 查询（真实数据） ---- */
+  function queryOverpass(route) {
+    var pts = sampleRoutePoints(route);
+    var q = '[out:json][timeout:25];(';
+    pts.forEach(function (p) {
+      q += 'way(around:60,' + p.lat + ',' + p.lng + ')["tactile_paving"="yes"];';
+    });
+    q += ');out body;';
+    return fetchTimeout(OSM_URL, 6000, {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(q),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Overpass HTTP ' + r.status);
+      return r.json();
+    }).then(parseOsm);
+  }
+
+  function parseOsm(json) {
+    var f = { blind: [] };
+    var seen = {};
+    (json.elements || []).forEach(function (el) {
+      if (el.type !== 'way' || !el.geometry || el.geometry.length < 2) return;
+      if (seen[el.type + el.id]) return;
+      seen[el.type + el.id] = 1;
+      var t = el.tags || {};
+      if (t.tactile_paving === 'yes') {
+        var pts = el.geometry.map(function (g) { return { lng: g.lon, lat: g.lat }; });
+        f.blind.push({ path: pts, len: polyLen(pts) });
+      }
+    });
+    return f;
+  }
+
+  function polyLen(pts) {
+    var L = 0;
+    for (var i = 1; i < pts.length; i++) L += distM(pts[i - 1], pts[i]);
+    return L;
+  }
+
+  /* ---- 演示数据（OSM 覆盖不足/查询失败时的兜底，明确标注） ---- */
+  function seedDemo(route, idx) {
+    var path = sampleRoutePoints(route);
+    var n = path.length;
+    function seg(a, b) {
+      var out = [];
+      for (var i = Math.floor(n * a); i <= Math.floor(n * b); i++) out.push(path[i]);
+      return out;
+    }
+    var blindSegs = [seg(0.2, 0.45), seg(0.55, Math.max(0.58, 0.75 - idx * 0.08))];
+    return {
+      blind: blindSegs.filter(function (s) { return s.length > 1; })
+        .map(function (pts) { return { path: pts, len: polyLen(pts) }; })
+    };
+  }
+
+  /* ---- 获取特征：真实 → 空则演示 → 网络失败则演示 ---- */
+  function fetchFeatures(route, idx) {
+    if (dataMode === 'demo') return Promise.resolve({ f: seedDemo(route, idx), demo: true });
+    if (dataMode === 'off') return Promise.resolve({ f: { blind: [] }, demo: false });
+    return queryOverpass(route).then(function (f) {
+      if (!f.blind.length) {
+        return { f: seedDemo(route, idx), demo: true };   // 该区域无盲道数据 → 演示兜底
+      }
+      return { f: f, demo: false };
+    }).catch(function () {
+      return { f: seedDemo(route, idx), demo: true };
+    });
+  }
+
+  /* ---- 评分模型（权重可调，答辩可讲） ---- */
+  function computeStats(route, f) {
+    var blindLen = f.blind.reduce(function (s, b) { return s + b.len; }, 0);
+    return { blindCov: Math.min(1, blindLen / (route.distance || 1)) };
+  }
+
+  function computeScore(route, st) {
+    return Math.round(
+      st.blindCov * 50 -            // 盲道覆盖（核心无障碍指标）
+      route.distance / 1000 * 1     // 略偏好短途
+    );
+  }
+
+  function evaluateRoutes(routes) {
+    var tasks = routes.map(function (r, i) {
+      return fetchFeatures(r, i).then(function (res) {
+        var st = computeStats(r, res.f);
+        return {
+          route: r, features: res.f, stats: st,
+          score: computeScore(r, st),
+          label: '方案' + (i + 1), demo: res.demo
+        };
+      });
+    });
+    return Promise.all(tasks).then(function (list) {
+      list.sort(function (a, b) { return b.score - a.score || a.route.distance - b.route.distance; });
+      return { list: list, best: list[0], demoUsed: list.some(function (x) { return x.demo; }) };
+    });
+  }
+
+  /* ---- 地图标注 ---- */
+  function clearAnnotations() {
+    annoOverlays.forEach(function (o) { map.remove(o); });
+    annoOverlays = [];
+  }
+
+  function drawAnnotations(item) {
+    clearAnnotations();
+    var f = item.features;
+    f.blind.forEach(function (b) {
+      var line = new AMap.Polyline({
+        path: b.path.map(toLngLat).filter(Boolean), strokeColor: '#00b96b', strokeWeight: 6,
+        strokeStyle: 'dashed', borderWeight: 0
+      });
+      map.add(line); annoOverlays.push(line);
+    });
+  }
+
+  /* ---- 结果卡片（可点击切换方案） ---- */
+  function renderRouteCard(result) {
+    var html = '<div class="rec">' +
+      (result.demoUsed ? '<span class="badge">演示数据</span>' : '') +
+      '推荐：' + result.best.label + '</div>';
+    result.list.forEach(function (it, i) {
+      var km = (it.route.distance / 1000).toFixed(1);
+      var min = Math.round(it.route.duration / 60);
+      var st = it.stats;
+      var detail = '盲道覆盖' + Math.round(st.blindCov * 100) + '%';
+      html += '<div class="row' + (it === result.best ? ' active' : '') + '" data-i="' + i + '">' +
+              '<span>' + it.label + ' ' + km + 'km/' + min + 'min · ' + detail + '</span></div>';
+    });
+    html += '<div class="legend">🟢盲道 · 点方案行可切换</div>';
+    html += '<div class="guideBtns"><button class="guideBtn" data-action="start">🔊 开始导航</button>' +
+            '<button class="guideBtn stop" data-action="stop">⏹ 停止</button></div>';
+    routeCard.innerHTML = html;
+    routeCard.style.display = 'block';
+    currentGuide = { kind: 'walk', item: result.best };
+    Array.prototype.forEach.call(routeCard.querySelectorAll('.row'), function (row) {
+      row.addEventListener('click', function () {
+        var it = result.list[+row.getAttribute('data-i')];
+        drawRoute(it.route, destInput.value);
+        drawAnnotations(it);
+        speakSummaryFor(it);
+        showStatus(briefText(it), true);
+        currentGuide = { kind: 'walk', item: it };
+        Array.prototype.forEach.call(routeCard.querySelectorAll('.row'), function (r) { r.classList.remove('active'); });
+        row.classList.add('active');
+      });
+    });
+  }
+
+  /* ---- 语音摘要 ---- */
+  function briefText(it) {
+    return it.label + '：全程 ' + (it.route.distance / 1000).toFixed(1) + ' 公里，步行约 ' +
+      Math.round(it.route.duration / 60) + ' 分钟。盲道覆盖 ' + Math.round(it.stats.blindCov * 100) +
+      '%。' + (it.demo ? '（盲道标注为演示数据）' : '');
+  }
+
+  function speakSummaryFor(it) {
+    var st = it.stats;
+    var parts = [];
+    parts.push(it.label + '：全程 ' + (it.route.distance / 1000).toFixed(1) + ' 公里，步行约 ' +
+               Math.round(it.route.duration / 60) + ' 分钟');
+    parts.push('盲道覆盖百分之' + Math.round(st.blindCov * 100));
+    if (it.demo) parts.push('注意，本区域盲道标注为演示数据');
+    speak(parts.join('。'));
+  }
+
+  function speakSummary(result) {
+    speak('共找到' + result.list.length + '条方案，推荐' + result.best.label + '。');
+    speakSummaryFor(result.best);
+  }
+
+  /* ============================================================
+     公交/地铁出行模式（模块01 扩展）
+     针对视障人群的评分重点：换乘次数（最重）> 步行距离
+     > 步行段无障碍评估（复用上方 OSM 评估）> 总时长。
+     数据源：高德 AMap.Transfer（公交/地铁换乘规划）。
+     ============================================================ */
+  var travelMode = 'walking';   // walking | transit
+  var lastDestLngLat = null, lastDestName = '';
+
+  var modeWalkBtn = document.getElementById('modeWalk');
+  var modeTransitBtn = document.getElementById('modeTransit');
+  modeWalkBtn.addEventListener('click', function () { setMode('walking'); });
+  modeTransitBtn.addEventListener('click', function () { setMode('transit'); });
+
+  function setMode(m) {
+    travelMode = m;
+    modeWalkBtn.classList.toggle('active', m === 'walking');
+    modeTransitBtn.classList.toggle('active', m === 'transit');
+    routeCard.style.display = 'none';
+    clearAnnotations();
+    clearTransitOverlays();
+    // 清掉上一模式的路线绘制（步行路线/终点标记）
+    if (routeLine) { map.remove(routeLine); routeLine = null; }
+    if (endMarker) { map.remove(endMarker); endMarker = null; }
+    speak(m === 'walking' ? '已切换到步行模式' : '已切换到公交地铁模式');
+  }
+
+  /* ---- 纯函数：换乘方案解析（可单测） ---- */
+  function collectWalkPath(plan) {
+    var out = [];
+    (plan.segments || []).forEach(function (seg) {
+      if (seg.walking && seg.walking.steps) {
+        seg.walking.steps.forEach(function (s) {
+          if (s.path) out = out.concat(s.path);
+          else if (s.polyline) out = out.concat(parsePolylineString(s.polyline));
+        });
+      }
+    });
+    return out;
+  }
+
+  // 步行段终点（REST 的 steps 用 polyline 字符串，JS API 用 path 数组）
+  function walkSegEnd(seg) {
+    if (!seg || !seg.walking || !seg.walking.steps || !seg.walking.steps.length) return null;
+    var s = seg.walking.steps[seg.walking.steps.length - 1];
+    var pts = s.path || (s.polyline ? parsePolylineString(s.polyline) : []);
+    return pts.length ? pts[pts.length - 1] : null;
+  }
+
+  function collectWalkDist(plan) {
+    var d = 0;
+    (plan.segments || []).forEach(function (seg) {
+      if (seg.walking) d += parseFloat(seg.walking.distance) || 0;   // REST 距离是字符串
+    });
+    return d;
+  }
+
+  // 展开方案中所有公交/地铁线路（REST 一段可含多条线路）
+  function planLines(plan) {
+    var lines = [];
+    (plan.segments || []).forEach(function (seg) {
+      if (seg.bus && seg.bus.buslines) {
+        seg.bus.buslines.forEach(function (b) { lines.push(b); });
+      }
+    });
+    return lines;
+  }
+
+  function countTransfers(plan) {
+    return Math.max(0, planLines(plan).length - 1);
+  }
+
+  // 公交评分：换乘最重（视障人群换乘负担远大于常人）
+  function computeTransitScore(plan, st, tr, walkDist) {
+    return Math.round(
+      st.blindCov * 25 -
+      tr * 18 -
+      plan.time / 600 -            // 每 10 分钟扣 1 分
+      walkDist / 1000 * 4          // 每公里步行扣 4 分
+    );
+  }
+
+  /* ---- 公交段解析：兼容 v2.0（segment.transit.buslines）与 v1.4
+     （segment.bus.buslines / segment.transit.transit_lines）---- */
+  function getSegmentLine(seg) {
+    if (!seg) return null;
+    if (seg.transit && seg.transit.buslines && seg.transit.buslines.length) return seg.transit.buslines[0];
+    if (seg.transit && seg.transit.transit_lines && seg.transit.transit_lines.length) return seg.transit.transit_lines[0];
+    if (seg.bus && seg.bus.buslines && seg.bus.buslines.length) return seg.bus.buslines[0];
+    return null;
+  }
+
+  // 线路轨迹：v2.0 的 path 是字符串 "lng,lat;lng,lat"，也可能是数组
+  function parsePolylineString(s) {
+    var out = [];
+    String(s || '').split(';').forEach(function (pair) {
+      var xy = pair.split(',');
+      if (xy.length >= 2 && !isNaN(parseFloat(xy[0])) && !isNaN(parseFloat(xy[1]))) {
+        out.push([parseFloat(xy[0]), parseFloat(xy[1])]);
+      }
+    });
+    return out;
+  }
+
+  function linePath(line) {
+    if (!line) return [];
+    if (line.path) {
+      return typeof line.path === 'string' ? parsePolylineString(line.path) : line.path;
+    }
+    if (line.polyline) return parsePolylineString(line.polyline);
+    return [];
+  }
+
+  function toPtObj(p) {
+    if (!p) return null;
+    if (p.lng !== undefined && p.lat !== undefined) return p;
+    if (Array.isArray(p) && p.length >= 2) return { lng: p[0], lat: p[1] };
+    if (typeof p === 'string') {
+      var xy = p.split(',');
+      if (xy.length >= 2 && !isNaN(parseFloat(xy[0])) && !isNaN(parseFloat(xy[1]))) {
+        return { lng: parseFloat(xy[0]), lat: parseFloat(xy[1]) };
+      }
+    }
+    return null;
+  }
+
+  // AMap v2 画线/标记必须用 AMap.LngLat 实例：
+  // 传 [lng,lat] 数组或普通对象会抛 "Invalid Object: Pixel(NaN, NaN)"
+  function toLngLat(p) {
+    if (p instanceof AMap.LngLat) return p;
+    var o = toPtObj(p);
+    return o ? new AMap.LngLat(o.lng, o.lat) : null;
+  }
+
+  // 线路名去掉"(起点--终点)"尾巴，播报更简洁
+  function shortLineName(line) {
+    if (!line) return '公交';
+    var n = (line.name || '').split('(')[0];
+    return n || (line.type || '公交');
+  }
+
+  // 距离单位：1 公里以上显示公里，以下显示米
+  function fmtDist(m) {
+    m = Math.round(m || 0);
+    return m >= 1000 ? (m / 1000).toFixed(1) + '公里' : m + '米';
+  }
+
+  // 方案文字描述：步行1737米 → 地铁4号线大兴线 → 步行531米
+  // REST 的段同时含 walking 与 bus 字段：先步行到站、再乘车
+  function transitPlanText(plan) {
+    var parts = [];
+    (plan.segments || []).forEach(function (seg) {
+      if (seg.walking && seg.walking.distance) {
+        parts.push('步行' + fmtDist(seg.walking.distance));
+      }
+      if (seg.bus && seg.bus.buslines) {
+        seg.bus.buslines.forEach(function (b) { parts.push(shortLineName(b)); });
+      } else if (seg.railway && seg.railway.via_stops && seg.railway.via_stops.length) {
+        parts.push('铁路');
+      } else if (seg.taxi && seg.taxi.length) {
+        parts.push('打车');
+      }
+    });
+    return parts.join(' → ') || '未知方案';
+  }
+
+  /* ---- 公交规划：高德 Web 服务 REST（Key②）
+     JS API 的 AMap.Transfer 插件部分环境报错，REST 直调实测可用：
+     CORS 全开（Access-Control-Allow-Origin: *）浏览器可 fetch，
+     fetch 失败自动降级 JSONP。strategy=2 = 最少换乘（视障优先）。
+     REST 字段：route.transits[]（多方案）/ plan.duration / segments[]：
+       walking.steps[].polyline 字符串；bus.buslines[].polyline 字符串；
+       departure_stop.location 为 "lng,lat" 字符串。 ---- */
+  var AMAP_REST_KEY = '611ad6c5856edaf06f50838977d664c8';
+  var TRANSIT_CITY = '北京';
+  var lastTransitRaw = null;
+
+  function buildTransitUrl(start, dest) {
+    return 'https://restapi.amap.com/v3/direction/transit/integrated' +
+      '?origin=' + start.lng + ',' + start.lat +
+      '&destination=' + dest.lng + ',' + dest.lat +
+      '&city=' + encodeURIComponent(TRANSIT_CITY) +
+      '&strategy=2' +
+      '&key=' + AMAP_REST_KEY;
+  }
+
+  // 带超时的 fetch（接口慢时快速失败 → 走演示兜底，不干等）
+  function fetchTimeout(url, ms, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve, reject) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (ctrl) ctrl.abort();
+        reject(new Error('请求超时'));
+      }, ms);
+      if (ctrl) opts.signal = ctrl.signal;
+      fetch(url, opts).then(function (r) {
+        clearTimeout(timer);
+        resolve(r);
+      }, function (e) {
+        clearTimeout(timer);
+        reject(e);
+      });
+    });
+  }
+
+  function getTransitPlans(start, dest) {
+    var url = buildTransitUrl(start, dest);
+    var parse = function (j) {
+      if (j.status !== '1' || !j.route || !j.route.transits || !j.route.transits.length) {
+        throw new Error(j.info || j.infocode || '无公交方案');
+      }
+      lastTransitRaw = j;
+      // 统一字段：REST 用 duration 且为字符串，页面逻辑用数值 time
+      return j.route.transits.map(function (t) { t.time = parseFloat(t.duration) || 0; return t; });
+    };
+    // 官方 REST 直调，8 秒超时快速失败（CORS 已验证全开，无需 JSONP）
+    return fetchTimeout(url, 8000).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(parse);
+  }
+
+  /* ---- 公交方案无障碍评估（复用 OSM 评估，只评步行段） ---- */
+  function evaluateTransitPlans(plans) {
+    var tasks = plans.map(function (p, i) {
+      var walkPath = collectWalkPath(p);
+      var walkDist = collectWalkDist(p);
+      var fakeRoute = { distance: walkDist || 1, steps: walkPath.length ? [{ path: walkPath }] : [] };
+      return fetchFeatures(fakeRoute, i).then(function (res) {
+        var st = computeStats(fakeRoute, res.f);
+        var tr = countTransfers(p);
+        return {
+          plan: p, features: res.f, stats: st,
+          transfers: tr, walkDist: walkDist,
+          score: computeTransitScore(p, st, tr, walkDist),
+          label: '方案' + (i + 1), demo: res.demo
+        };
+      });
+    });
+    return Promise.all(tasks).then(function (list) {
+      list.sort(function (a, b) { return b.score - a.score || a.plan.time - b.plan.time; });
+      return { list: list, best: list[0], demoUsed: list.some(function (x) { return x.demo; }) };
+    });
+  }
+
+  /* ---- 公交方案绘制：步行/公交/地铁分段着色 + 站点标记 ---- */
+  var transitOverlays = [];
+  function clearTransitOverlays() {
+    transitOverlays.forEach(function (o) { map.remove(o); });
+    transitOverlays = [];
+  }
+
+  function drawTransitPlan(item, destLngLat, destName) {
+    clearTransitOverlays();
+    if (routeLine) { map.remove(routeLine); routeLine = null; }
+    if (endMarker) { map.remove(endMarker); endMarker = null; }
+
+    (item.plan.segments || []).forEach(function (seg) {
+      // 步行部分（含乘车段内嵌的步行到站）——与步行模式同款样式
+      if (seg.walking && seg.walking.steps) {
+        var wp = collectWalkPath({ segments: [seg] });
+        if (wp.length) {
+          var wline = new AMap.Polyline({
+            path: wp.map(toLngLat).filter(Boolean),
+            strokeColor: '#1677ff', strokeWeight: 7, borderWeight: 0, showDir: true
+          });
+          map.add(wline); transitOverlays.push(wline);
+        }
+      }
+      // 公交/地铁路线（一段可含多条线路）——同款蓝色 + 方向箭头
+      if (seg.bus && seg.bus.buslines) {
+        seg.bus.buslines.forEach(function (l) {
+          var path = linePath(l);
+          if (path.length) {
+            var line = new AMap.Polyline({
+              path: path.map(toLngLat).filter(Boolean),
+              strokeColor: '#1677ff', strokeWeight: 7, borderWeight: 0, showDir: true
+            });
+            map.add(line); transitOverlays.push(line);
+          }
+          if (l.departure_stop) addStopMarker(l.departure_stop);
+          if (l.arrival_stop) addStopMarker(l.arrival_stop);
+        });
+      }
+    });
+
+    if (destLngLat) {
+      endMarker = new AMap.Marker({ position: destLngLat, title: destName || '' });
+      map.add(endMarker);
+      transitOverlays.push(endMarker);
+    }
+    if (transitOverlays.length) map.setFitView(transitOverlays);
+  }
+
+  function addStopMarker(stop) {
+    var loc = toPtObj(stop.location);
+    if (!loc) return;
+    var m = new AMap.Marker({
+      position: new AMap.LngLat(loc.lng, loc.lat),
+      content: '<div style="background:#fff;border:2px solid #1677ff;border-radius:50%;width:12px;height:12px;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',
+      title: stop.name || ''
+    });
+    map.add(m); transitOverlays.push(m);
+  }
+
+  /* ---- 公交结果卡片 + 语音 ---- */
+  function renderTransitCard(result) {
+    var html = '<div class="rec">' +
+      (result.demoUsed ? '<span class="badge">演示数据</span>' : '') +
+      '推荐：' + result.best.label + '</div>';
+    result.list.forEach(function (it, i) {
+      var min = Math.round(it.plan.time / 60);
+      var hasLine = planLines(it.plan).length > 0;
+      var detail = '换乘' + it.transfers + '次 · 步行' + fmtDist(it.walkDist) + ' · 约' + min +
+                   '分钟 · ' + (hasLine ? transitPlanText(it.plan) : '全程步行（无需公交）');
+      html += '<div class="row' + (it === result.best ? ' active' : '') + '" data-i="' + i + '">' +
+              '<span>' + it.label + ' · ' + detail + '</span></div>';
+    });
+    html += '<div class="legend">🟦方案路线 · 点方案行可切换</div>';
+    html += '<div class="guideBtns"><button class="guideBtn" data-action="start">🔊 开始导航</button>' +
+            '<button class="guideBtn stop" data-action="stop">⏹ 停止</button></div>';
+    routeCard.innerHTML = html;
+    routeCard.style.display = 'block';
+    currentGuide = { kind: 'transit', item: result.best };
+    Array.prototype.forEach.call(routeCard.querySelectorAll('.row'), function (row) {
+      row.addEventListener('click', function () {
+        var it = result.list[+row.getAttribute('data-i')];
+        drawTransitPlan(it, lastDestLngLat, lastDestName);
+        drawAnnotations(it);
+        speakTransitSummaryFor(it);
+        showStatus(transitBriefText(it), true);
+        currentGuide = { kind: 'transit', item: it };
+        Array.prototype.forEach.call(routeCard.querySelectorAll('.row'), function (r) { r.classList.remove('active'); });
+        row.classList.add('active');
+      });
+    });
+  }
+
+  function transitBriefText(it) {
+    return it.label + '：' + transitPlanText(it.plan) + '。换乘 ' + it.transfers +
+           ' 次，全程约 ' + Math.round(it.plan.time / 60) + ' 分钟。' +
+           (it.demo ? '（无障碍标注为演示数据）' : '');
+  }
+
+  function speakTransitSummaryFor(it) {
+    var min = Math.round(it.plan.time / 60);
+    var parts = [it.label + '：' + transitPlanText(it.plan), '换乘' + it.transfers + '次', '全程约' + min + '分钟'];
+    if (it.stats.blindCov > 0.1) parts.push('步行段盲道覆盖百分之' + Math.round(it.stats.blindCov * 100));
+    if (it.demo) parts.push('注意，盲道标注为演示数据');
+    speak(parts.join('。'));
+  }
+
+  /* ============================================================
+     导航引导播报（视障核心体验）
+     盲人走到换乘点/站点时，播报下一步该坐哪路公交/哪条地铁。
+     引导点：步行段终点（上车/换乘点）→ 播报线路名+方向；
+     公交段到达站 → 播报"下车"或"换乘下一线路"；终点 → 到达提示。
+     位置来源：GPS（HTTPS 环境 watchPosition 实时定位）。
+     ============================================================ */
+  var currentGuide = null;       // { kind: 'walk'|'transit', item }
+  var guideActive = false, guideIdx = 0, guideSteps = [];
+  var guideWatchId = null;
+
+  // 从换乘方案构建引导步骤（触发点 + 播报文案）
+  // REST 结构：步行到站内嵌在乘车段里（walking+bus 同段）→ 按展开后的线路列表播报
+  function buildGuidance(item) {
+    var steps = [];
+    var segs = item.plan.segments || [];
+    var lines = planLines(item.plan);
+    // 上车播报：首段乘车前有步行到站
+    if (lines.length) {
+      for (var s0 = 0; s0 < segs.length; s0++) {
+        if (segs[s0].walking && segs[s0].walking.distance) {
+          var endP = walkSegEnd(segs[s0]);
+          var l0 = lines[0];
+          var ds = l0.departure_stop;
+          var p = toPtObj(ds && ds.location) || toPtObj(endP);
+          var dir = l0.arrival_stop ? '，请在' + l0.arrival_stop.name + '下车' : '';
+          steps.push({ point: p, radius: 80, text: '即将到达' + (ds ? ds.name : '站点') +
+                       '，请在此乘坐' + shortLineName(l0) + dir });
+          break;
+        }
+      }
+    }
+    // 每条线路的到达站：换乘下一线路 / 准备下车（同线路续乘不播）
+    lines.forEach(function (l, k) {
+      if (!l.arrival_stop) return;
+      var arrP = toPtObj(l.arrival_stop.location);
+      var nxt = lines[k + 1];
+      if (nxt && nxt.name !== l.name) {
+        steps.push({ point: arrP, radius: 100, text: '即将到达' + l.arrival_stop.name +
+                     '，请在此换乘' + shortLineName(nxt) });
+      } else if (!nxt) {
+        steps.push({ point: arrP, radius: 100, text: '即将到达' + l.arrival_stop.name + '，请准备下车' });
+      }
+    });
+    // 终点播报
+    var lastSeg = segs[segs.length - 1];
+    if (lastSeg) {
+      var endP = walkSegEnd(lastSeg);
+      if (endP) steps.push({ point: toPtObj(endP), radius: 60, text: '即将到达目的地' });
+    }
+    return steps.filter(function (s) { return s.point; });
+  }
+
+  // 步行模式的引导步骤：高德每一步的转弯指令
+  function buildWalkingPath(route) {
+    var out = [];
+    (route.steps || []).forEach(function (s) { out = out.concat(s.path || []); });
+    if (!out.length && route.path) out = route.path;
+    return out;
+  }
+
+  function buildWalkingGuidance(route) {
+    var steps = [];
+    (route.steps || []).forEach(function (s) {
+      if (s.path && s.path.length) {
+        steps.push({ point: s.path[0], radius: 40, text: s.instruction || '继续沿路线行走' });
+      }
+    });
+    var path = buildWalkingPath(route);
+    if (path.length) steps.push({ point: path[path.length - 1], radius: 60, text: '即将到达目的地' });
+    return steps;
+  }
+
+  function checkGuide(p) {
+    if (!guideActive) return;
+    while (guideIdx < guideSteps.length) {
+      var g = guideSteps[guideIdx];
+      if (distM(g.point, p) <= (g.radius || 60)) {
+        speak(g.text);
+        showStatus(g.text, true);
+        guideIdx++;
+      } else break;
+    }
+    if (guideIdx >= guideSteps.length) {
+      speak('已到达终点附近，本次导航结束。');
+      stopGuidance(false);
+    }
+  }
+
+  function startGuidance() {
+    if (!currentGuide) { speak('请先规划路线。'); return; }
+    stopGuidance(false);
+    guideActive = true;
+    guideSteps = currentGuide.kind === 'transit'
+      ? buildGuidance(currentGuide.item)
+      : buildWalkingGuidance(currentGuide.item.route);
+    guideIdx = 0;
+    speak('开始导航。');
+    if (guideSteps.length) speak(guideSteps[0].text);
+    if (navigator.geolocation && window.isSecureContext) {
+      try {
+        guideWatchId = navigator.geolocation.watchPosition(function (pos) {
+          checkGuide({ lng: pos.coords.longitude, lat: pos.coords.latitude });
+        }, function () {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+        showStatus('导航已开始，GPS 定位中。到站和换乘点会自动播报。', true);
+      } catch (e) {
+        showStatus('导航已开始，但 GPS 不可用（' + e.message + '）。', true);
+      }
+    } else {
+      showStatus('导航已开始。当前环境无 GPS（需 HTTPS），到站/换乘播报需在 HTTPS 下使用。', true);
+    }
+  }
+
+  function stopGuidance(sayIt) {
+    guideActive = false;
+    guideIdx = 0;
+    guideSteps = [];
+    try { speechSynthesis.cancel(); } catch (e) {}   // 停止已排队的语音播报
+    if (guideWatchId != null) {
+      try { navigator.geolocation && navigator.geolocation.clearWatch(guideWatchId); } catch (e) {}
+      guideWatchId = null;
+    }
+    if (sayIt) speak('导航已停止。');
+  }
+
+  // 卡片内导航按钮（事件委托，两个模式的卡片共用）
+  routeCard.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var act = t.getAttribute('data-action');
+    if (act === 'start') startGuidance();
+    else if (act === 'stop') stopGuidance(true);
+  });
+
+  /* ---- 演示兜底：接口不可用时合成换乘方案（明确标注演示数据） ---- */
+  function seedTransitDemo(start, dest, idx) {
+    function lerp(a, b, t) { return { lng: a.lng + (b.lng - a.lng) * t, lat: a.lat + (b.lat - a.lat) * t }; }
+    function mkLine(name, type, t0, t1, s0, s1) {
+      var pts = [];
+      for (var k = 0; k <= 10; k++) pts.push(lerp(start, dest, t0 + (t1 - t0) * k / 10));
+      return {
+        name: name, type: type,
+        polyline: pts.map(function (p) { return p.lng + ',' + p.lat; }).join(';'),
+        departure_stop: { name: s0, location: lerp(start, dest, t0) },
+        arrival_stop: { name: s1, location: lerp(start, dest, t1) }
+      };
+    }
+    var lines = idx === 0
+      ? [mkLine('地铁X号线', '地铁线路', 0.15, 0.7, '起点站', '终点站')]
+      : idx === 1
+      ? [mkLine('公交A路', '普通公交线路', 0.15, 0.5, '起点站', '换乘站'),
+         mkLine('地铁Y号线', '地铁线路', 0.55, 0.8, '换乘站', '终点站')]
+      : [mkLine('公交A路', '普通公交线路', 0.12, 0.4, '起点站', '换乘站A'),
+         mkLine('公交B路', '普通公交线路', 0.45, 0.65, '换乘站A', '换乘站B'),
+         mkLine('地铁Z号线', '地铁线路', 0.7, 0.85, '换乘站B', '终点站')];
+    function walkSeg(t0, t1) {
+      var pts = [];
+      for (var k = 0; k <= 6; k++) pts.push(lerp(start, dest, t0 + (t1 - t0) * k / 6));
+      return { walking: {
+        distance: Math.round(distM(start, dest) * (t1 - t0)),
+        steps: [{ instruction: '沿演示路线步行', polyline: pts.map(function (p) { return p.lng + ',' + p.lat; }).join(';') }]
+      } };
+    }
+    var segs = [walkSeg(0, 0.15)];
+    lines.forEach(function (l) {
+      segs.push({ walking: { distance: 100, steps: [] }, bus: { buslines: [l] }, taxi: [], railway: { via_stops: [] } });
+    });
+    segs.push(walkSeg(0.85, 1));
+    return {
+      time: Math.round(distM(start, dest) / 30 * 60 + lines.length * 300),
+      segments: segs,
+      cost: (lines.length + 2) + '元'
+    };
+  }
+
+  /* ---- 公交模式入口 ---- */
+  function planTransitRoute(destLngLat, dest) {
+    getTransitPlans(startLngLat, destLngLat).then(function (plans) {
+      if (location.search.indexOf('debug') >= 0 && lastTransitRaw) {
+        showStatus('DEBUG 原始返回（复制发给我）:\n' + JSON.stringify(lastTransitRaw).slice(0, 2500), false);
+        // 调试模式也继续正常渲染方案（仅把原始数据显示在状态栏）
+      }
+      var hasTransit = plans.some(function (p) {
+        return planLines(p).length > 0;
+      });
+      if (!hasTransit) {
+        showStatus('提示：该行程的 ' + plans.length + ' 个方案均为纯步行（距离较近，高德认为无需公交）。\n要演示公交/地铁，请换远一点的目的地（如：天安门）。', true);
+      }
+      showStatus('已找到 ' + plans.length + ' 条公交方案，正在评估无障碍情况…', false);
+      return evaluateTransitPlans(plans).then(function (result) {
+        drawTransitPlan(result.best, destLngLat, dest);
+        drawAnnotations(result.best);
+        renderTransitCard(result);
+        speak('共找到' + result.list.length + '条公交地铁方案，推荐' + result.best.label + '。');
+        speakTransitSummaryFor(result.best);
+        showStatus(transitBriefText(result.best), true);
+      }).catch(function (err) {
+        showStatus('公交无障碍评估不可用（' + err.message + '），已按普通公交规划。', true);
+        drawTransitPlan({ plan: plans[0] }, destLngLat, dest);
+      });
+    }).catch(function (err) {
+      // 接口失败 → 页面内自检 + 演示方案兜底（红标，立即出结果不查真实 OSM）
+      fetchTimeout('https://restapi.amap.com/v3/direction/transit/integrated?origin=116.316,39.999&destination=116.397,39.908&city=%E5%8C%97%E4%BA%AC&strategy=2&key=' + AMAP_REST_KEY, 6000)
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          showStatus('公交接口失败（' + err.message + '），已切换演示方案。\n页面内自检：固定参数请求 status=' + j.status + '（' + (j.status === '1' ? '接口可达，失败原因在本次请求参数' : '接口返回异常 ' + j.info) + '）', true);
+        })
+        .catch(function (e2) {
+          showStatus('公交接口失败（' + err.message + '），已切换演示方案。\n页面内自检也失败（' + e2.message + '）→ 浏览器阻止了页面内请求高德接口', true);
+        });
+      var savedMode = dataMode;
+      dataMode = 'demo';   // 演示兜底：跳过真实 OSM 查询，立即出结果
+      // 只给一条带换乘的演示方案（不硬凑多条）
+      var demoPlans = [seedTransitDemo(startLngLat, destLngLat, 1)];
+      return evaluateTransitPlans(demoPlans).then(function (result) {
+        dataMode = savedMode;
+        result.demoUsed = true;
+        result.list.forEach(function (it) { it.demo = true; });
+        drawTransitPlan(result.best, destLngLat, dest);
+        drawAnnotations(result.best);
+        renderTransitCard(result);
+        speak('公交接口不可用，已使用演示方案。' + transitBriefText(result.best));
+        showStatus(transitBriefText(result.best) + '（演示数据）', true);
+      });
+    });
+  }
+
+  /* 提示：模块06（跌倒检测+紧急求助）已拆分为独立页面 fall.html */
+</script>
+</body>
+</html>

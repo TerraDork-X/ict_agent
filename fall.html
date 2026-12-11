@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>视障出行辅助 · 跌倒检测与紧急求助（模块06）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0d0d10; color: #eee;
+    display: flex; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  #head {
+    padding: 14px 16px 8px; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 8px;
+  }
+  #head h1 { font-size: 18px; line-height: 1.4; }
+  #head .sub { font-size: 12px; color: #999; margin-top: 2px; }
+  #fdChip {
+    flex-shrink: 0; font-size: 12px; padding: 6px 10px; border-radius: 999px;
+    background: #222; color: #ffd24a; white-space: nowrap;
+  }
+  /* ---- 主监测区 ---- */
+  #main {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    padding: 0 20px 20px; text-align: center;
+  }
+  #smvBox { display: flex; align-items: baseline; gap: 8px; }
+  #smvVal {
+    font-size: 96px; font-weight: bold; color: #4dc3ff;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  #smvBox .unit { font-size: 28px; color: #888; }
+  #smvLabel { font-size: 13px; color: #999; margin-top: -4px; }
+  #stateText { font-size: 22px; font-weight: bold; min-height: 32px; }
+  #log {
+    margin-top: 8px; width: 100%; max-width: 340px; text-align: left;
+    font-size: 12px; color: #aaa; font-family: ui-monospace, Menlo, monospace;
+    border-top: 1px solid #2a2a2e; padding-top: 8px;
+  }
+  #log div { padding: 2px 0; }
+  /* ---- SOS 大按钮 ---- */
+  #sosBtn {
+    width: 120px; height: 120px; border-radius: 50%; align-self: center;
+    margin-bottom: calc(18px + env(safe-area-inset-bottom));
+    background: #f5222d; color: #fff; border: 4px solid #fff;
+    font-size: 34px; font-weight: bold; letter-spacing: 1px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 4px 24px rgba(245,34,45,0.55);
+  }
+  #sosBtn small { font-size: 12px; font-weight: normal; }
+  /* ---- 侧边小按钮 ---- */
+  #sideBtns {
+    position: fixed; top: 14px; right: 14px; z-index: 20;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+  }
+  #sideBtns button {
+    font-size: 13px; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid #333; background: #1a1a1e; color: #ddd; cursor: pointer;
+  }
+  /* ---- 告警 / 设置弹层 ---- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px; color: #fff; text-align: center;
+  }
+  .overlay.show { display: flex; }
+  #alarm { background: rgba(30,0,0,0.95); }
+  #alarm .big { font-size: 26px; font-weight: bold; line-height: 1.4; }
+  #alarm .count { font-size: 80px; font-weight: bold; color: #ff4d4f; line-height: 1; }
+  #alarm .hint { font-size: 15px; color: #ffd8d8; }
+  .ovBtn {
+    font-size: 20px; padding: 16px 36px; border: none; border-radius: 14px;
+    cursor: pointer; font-weight: bold;
+  }
+  #alarmCancel { background: #52c41a; color: #fff; }
+  #alarmActions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #alarmActions .ovBtn { font-size: 16px; padding: 14px 22px; }
+  #settings { background: rgba(0,0,0,0.88); }
+  #settings .box {
+    background: #fff; color: #222; border-radius: 14px; padding: 20px;
+    display: flex; flex-direction: column; gap: 12px;
+    width: min(320px, 90vw); text-align: left;
+  }
+  #settings label { font-size: 15px; }
+  #settings input {
+    width: 100%; font-size: 18px; padding: 10px;
+    border: 2px solid #1677ff; border-radius: 8px; margin-top: 6px;
+  }
+  #settings .row { display: flex; gap: 10px; }
+  #settings .row button {
+    flex: 1; font-size: 16px; padding: 12px; border: none; border-radius: 10px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="head">
+  <div>
+    <h1>跌倒检测与紧急求助</h1>
+    <div class="sub">模块06 · 手机加速计实时监测</div>
+  </div>
+  <div id="fdChip">🧭 初始化…</div>
+</div>
+
+<div id="main">
+  <div id="smvBox"><span id="smvVal">--</span><span class="unit">g</span></div>
+  <div id="smvLabel">实时合加速度（拿手机摇一摇试试）</div>
+  <div id="stateText">未开启</div>
+  <div id="log"></div>
+</div>
+
+<button id="sosBtn">SOS<small>紧急求助</small></button>
+
+<div id="sideBtns">
+  <button id="simFallBtn" title="演示用：模拟跌倒传感器数据">🧪 模拟跌倒</button>
+  <button id="voiceTestBtn" title="测试语音播报">🔊 语音测试</button>
+  <button id="settingsBtn" title="设置紧急联系电话">⚙️ 紧急设置</button>
+</div>
+
+<div id="alarm" class="overlay" role="alertdialog" aria-live="assertive">
+  <div class="big" id="alarmTitle">检测到可能跌倒！</div>
+  <div class="count" id="alarmCount">15</div>
+  <div class="hint" id="alarmHint">即将自动呼叫紧急联系人</div>
+  <button class="ovBtn" id="alarmCancel">我没事，取消</button>
+  <div id="alarmActions" style="display:none;">
+    <button class="ovBtn" id="callBtn" style="background:#fa541c;">📞 呼叫 <span id="alarmPhone">120</span></button>
+    <button class="ovBtn" id="smsBtn" style="background:#1677ff;">💬 短信求助(带位置)</button>
+    <button class="ovBtn" id="shoutBtn" style="background:#f5222d;">📢 大声呼救</button>
+    <button class="ovBtn" id="alarmClose" style="background:#555;">返回</button>
+  </div>
+</div>
+
+<div id="settings" class="overlay">
+  <div class="box">
+    <h3>⚙️ 紧急设置</h3>
+    <label>紧急联系电话（跌倒/求助时呼叫）
+      <input id="phoneInput" type="tel" placeholder="如 120 或家人号码">
+    </label>
+    <div class="row">
+      <button id="saveSettings" style="background:#1677ff;color:#fff;">保存</button>
+      <button id="closeSettings" style="background:#f0f0f0;color:#333;">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     模块06：跌倒检测 + 紧急求助（SOS）
+     算法：经典三阶段阈值判定（SMV 合加速度，单位 g）——
+       ① 失重：SMV < 0.6g → ② 冲击：SMV > 2.5g
+       → ③ 静止：|SMV-1g| < 0.4g 持续 1.5s → 判定跌倒
+     依据：Apple Watch 等商用跌倒检测的主流判据（华为云《跌倒检测》博客同款思路）
+     数据来源：devicemotion = 浏览器对手机加速计（含重力加速度）的访问。
+     注意：HTTP 下传感器不可用（需 HTTPS）；Chrome 把 file:// 视为安全上下文，
+     所以本页双击文件打开也能跑传感器。锁屏后传感器停止（网页 Demo 局限，
+     终态 App 用原生传感器全天候后台运行，算法可平移）。
+     ============================================================ */
+  var EMERGENCY_PHONE = localStorage.getItem('ictDemoEmergencyPhone') || '120';
+
+  /* ---- 语音播报 ---- */
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      var voices = speechSynthesis.getVoices();
+      var zh = voices.filter(function (v) { return v.lang && v.lang.indexOf('zh') === 0; })[0];
+      if (zh) u.voice = zh;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---- 页面元素 ---- */
+  var fdChip = document.getElementById('fdChip');
+  var smvVal = document.getElementById('smvVal');
+  var stateText = document.getElementById('stateText');
+  var logEl = document.getElementById('log');
+
+  window.onerror = function (msg) {
+    stateText.textContent = '页面报错：' + msg;
+  };
+
+  function setFdChip(text) { fdChip.textContent = '🧭 ' + text; }
+  function setState(text) { stateText.textContent = text; }
+  function addLog(text) {
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var ss = String(d.getSeconds()).padStart(2, '0');
+    var div = document.createElement('div');
+    div.textContent = hh + ':' + mm + ':' + ss + '  ' + text;
+    logEl.insertBefore(div, logEl.firstChild);
+    while (logEl.children.length > 5) logEl.removeChild(logEl.lastChild);
+  }
+
+  /* ============================================================
+     跌倒检测状态机（纯逻辑，无 DOM 依赖，可单独移植到原生端）
+     ============================================================ */
+  var FD = {
+    state: 'NORMAL',      // NORMAL → FALLING → IMPACT →（静止判定）→ 跌倒
+    tEnter: 0,            // 进入当前状态的时间戳
+    stillSince: 0,        // 冲击后开始保持静止的时间戳
+    cooldownUntil: 0,     // 判定后冷却，防重复触发
+    freeFallG: 0.6,       // 失重阈值
+    impactG: 2.5,         // 冲击阈值
+    stillBandG: 0.4,      // 静止判定带宽（|SMV-1g| 内算静止）
+    stillMs: 1500,        // 需持续静止时长
+    fallingTimeoutMs: 1500, // 失重后迟迟无冲击 → 误报复位
+    impactTimeoutMs: 4000,  // 冲击后一直未静止 → 误报复位
+    cooldownMs: 30000,
+    onFall: null
+  };
+
+  // 喂入一帧合加速度（单位 g），状态机自动推进；判定跌倒时回调 onFall
+  function fdFeed(smvG, now) {
+    if (now < FD.cooldownUntil) return;
+    if (FD.state === 'NORMAL') {
+      if (smvG < FD.freeFallG) { FD.state = 'FALLING'; FD.tEnter = now; }
+    } else if (FD.state === 'FALLING') {
+      if (smvG > FD.impactG) { FD.state = 'IMPACT'; FD.tEnter = now; FD.stillSince = 0; }
+      else if (now - FD.tEnter > FD.fallingTimeoutMs) FD.state = 'NORMAL';
+    } else if (FD.state === 'IMPACT') {
+      if (Math.abs(smvG - 1) < FD.stillBandG) {
+        if (!FD.stillSince) FD.stillSince = now;
+        if (now - FD.stillSince >= FD.stillMs) {
+          FD.state = 'NORMAL';
+          FD.cooldownUntil = now + FD.cooldownMs;
+          if (FD.onFall) FD.onFall();   // ✅ 三阶段全部满足 → 判定跌倒
+        }
+      } else {
+        FD.stillSince = 0;
+        if (now - FD.tEnter > FD.impactTimeoutMs) FD.state = 'NORMAL';
+      }
+    }
+  }
+
+  /* ---- 状态展示（实时读数 + 中文状态 + 转移日志） ---- */
+  var STATE_NAME = { NORMAL: '正常', FALLING: '失重', IMPACT: '冲击' };
+  var lastState = null;
+
+  function uiUpdate(smvG, now) {
+    if (smvG != null) smvVal.textContent = smvG.toFixed(2);
+    var s = FD.state;
+    if (FD.cooldownUntil > now) {
+      setState('🛡️ 告警后冷却中（防重复触发）');
+    } else if (s === 'NORMAL') {
+      setState('✅ 正常监测中');
+    } else if (s === 'FALLING') {
+      setState('⚠️ 检测到失重…');
+    } else if (s === 'IMPACT') {
+      if (FD.stillSince) {
+        var pct = Math.min(100, Math.round((now - FD.stillSince) / FD.stillMs * 100));
+        setState('⚠️ 撞击后静止判定中 ' + pct + '%');
+      } else {
+        setState('⚠️ 检测到撞击…');
+      }
+    }
+    if (s !== lastState) {
+      if (lastState) addLog(STATE_NAME[lastState] + ' → ' + STATE_NAME[s]);
+      lastState = s;
+    }
+  }
+
+  /* ---- 传感器接入：devicemotion = 手机加速计 ---- */
+  var sensorEnabled = false;
+
+  function startFallSensor() {
+    window.addEventListener('devicemotion', function (e) {
+      var a = e.accelerationIncludingGravity || e.acceleration;
+      if (!a || a.x == null) return;
+      var smvG = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) / 9.81;
+      var now = Date.now();
+      fdFeed(smvG, now);
+      uiUpdate(smvG, now);
+    }, false);
+    sensorEnabled = true;
+    setFdChip('监测运行中');
+    addLog('传感器已开启（加速计）');
+    tryLocate();
+  }
+
+  // 必须在用户手势中调用（iOS 13+ 权限弹窗）
+  function enableFallSensor() {
+    if (typeof DeviceMotionEvent !== 'undefined' &&
+        typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().then(function (s) {
+        if (s === 'granted') startFallSensor();
+        else setFdChip('传感器未授权');
+      }).catch(function () { setFdChip('传感器授权失败'); });
+    } else {
+      startFallSensor();  // Android / 桌面浏览器：直接可用
+    }
+  }
+
+  /* ---- 定位：短信里附带位置（需 HTTPS 或 file://） ---- */
+  var lastPos = null; // {lng, lat}
+  function tryLocate() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      lastPos = { lng: p.coords.longitude, lat: p.coords.latitude };
+      addLog('已获取当前位置（用于短信）');
+    }, function () {}, { timeout: 8000, maximumAge: 60000 });
+  }
+
+  /* ---- 屏幕常亮（锁屏是网页跌倒检测的敌人） ---- */
+  var wakeLock = null;
+  function requestWake() {
+    if (!navigator.wakeLock) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && sensorEnabled) requestWake();
+  });
+
+  /* ---- 初始化 ---- */
+  (function init() {
+    FD.onFall = function () {
+      addLog('🚨 判定跌倒，触发告警');
+      startAlarm('检测到可能跌倒');
+    };
+    if (!window.isSecureContext) {
+      setFdChip('需HTTPS（可模拟演示）');
+      setState('⚠️ 当前非安全环境，传感器不可用；可用「🧪 模拟跌倒」演示');
+    } else if (typeof DeviceMotionEvent === 'undefined') {
+      setFdChip('设备不支持（可模拟演示）');
+      setState('本设备无加速计接口，可用「🧪 模拟跌倒」演示');
+    } else if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      setFdChip('点一下开启检测');
+      setState('请点击页面任意处，授权传感器后开始监测');
+      document.addEventListener('click', function once() {
+        document.removeEventListener('click', once);
+        enableFallSensor();
+      });
+    } else {
+      enableFallSensor();
+      requestWake();
+    }
+  })();
+
+  /* ---- 模拟跌倒（演示用：按真实三阶段序列喂数据） ---- */
+  document.getElementById('simFallBtn').addEventListener('click', function () {
+    if (alarmActive) return;
+    // [合加速度(g), 该阶段持续毫秒]：站立 → 失重 → 冲击 → 倒地静止
+    // 注意单位是 g（1g≈9.81 m/s²），与状态机阈值一致
+    var seq = [[1.0,300],[0.15,400],[3.0,150],[1.01,400],[0.99,400],[1.02,400],[1.0,450]];
+    var i = 0, t0 = Date.now();
+    addLog('🧪 开始模拟跌倒序列');
+    var iv = setInterval(function () {
+      if (i >= seq.length) { clearInterval(iv); return; }
+      var now = Date.now();
+      fdFeed(seq[i][0], now);
+      uiUpdate(seq[i][0], now);
+      if (now - t0 >= seq[i][1]) { t0 = now; i++; }
+    }, 40);
+  });
+
+  document.getElementById('voiceTestBtn').addEventListener('click', function () {
+    speak('语音播报测试。这里是视障出行辅助的跌倒检测页面。');
+    setState('🔊 正在播放语音测试…');
+  });
+
+  /* ============================================================
+     紧急求助告警流程（跌倒/SOS 共用）
+     ============================================================ */
+  var alarmActive = false, alarmTimer = null;
+  var alarmEl = document.getElementById('alarm');
+  var alarmTitle = document.getElementById('alarmTitle');
+  var alarmCount = document.getElementById('alarmCount');
+  var alarmHint = document.getElementById('alarmHint');
+  var alarmCancel = document.getElementById('alarmCancel');
+  var alarmActions = document.getElementById('alarmActions');
+  var alarmPhone = document.getElementById('alarmPhone');
+
+  document.getElementById('sosBtn').addEventListener('click', function () {
+    startAlarm('紧急求助');
+    requestWake();
+  });
+
+  function startAlarm(reason) {
+    if (alarmActive) return;
+    alarmActive = true;
+    alarmTitle.textContent = reason + '！';
+    alarmHint.style.display = 'block';
+    alarmCancel.style.display = 'block';
+    alarmActions.style.display = 'none';
+    alarmEl.classList.add('show');
+    var n = 15;
+    alarmCount.textContent = n;
+    speak(reason + '！15秒后将自动呼叫紧急联系人，若无需帮助请按绿色按钮取消。');
+    try { if (navigator.vibrate) navigator.vibrate([300, 100, 300]); } catch (e) {}
+    alarmTimer = setInterval(function () {
+      n--;
+      alarmCount.textContent = n;
+      if (n === 5) speak('还剩5秒自动呼叫紧急联系人。');
+      if (n <= 0) { clearInterval(alarmTimer); fireAlarm(); }
+    }, 1000);
+  }
+
+  function buildSmsUrl() {
+    var pos = lastPos
+      ? 'http://uri.amap.com/marker?position=' + lastPos.lng.toFixed(6) + ',' +
+        lastPos.lat.toFixed(6) + '&name=我的位置&callnative=1'
+      : '位置未知';
+    var body = '【紧急求助】我是视障人士，需要帮助。我的位置：' + pos;
+    return 'sms:' + EMERGENCY_PHONE + '?body=' + encodeURIComponent(body);
+  }
+
+  function fireAlarm() {
+    alarmCount.textContent = '已触发';
+    alarmHint.textContent = '正在为你呼叫：' + EMERGENCY_PHONE;
+    alarmCancel.style.display = 'none';
+    alarmActions.style.display = 'flex';
+    alarmPhone.textContent = EMERGENCY_PHONE;
+    speak('已触发紧急求助！正在呼叫紧急联系人 ' + EMERGENCY_PHONE + '。', true);
+    try { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); } catch (e) {}
+    addLog('🚨 告警触发，呼叫 ' + EMERGENCY_PHONE);
+    tryLocate(); // 告警时再抓一次最新位置
+    // 自动尝试拉起系统拨号盘/短信（浏览器可能拦截弹窗 → 下方按钮可手动点）
+    try { window.open('tel:' + EMERGENCY_PHONE, '_blank'); } catch (e) {}
+    try { window.open(buildSmsUrl(), '_blank'); } catch (e) {}
+  }
+
+  alarmCancel.addEventListener('click', function () { closeAlarm('已取消求助。'); });
+  document.getElementById('alarmClose').addEventListener('click', function () { closeAlarm(''); });
+  document.getElementById('callBtn').addEventListener('click', function () {
+    location.href = 'tel:' + EMERGENCY_PHONE;
+  });
+  document.getElementById('smsBtn').addEventListener('click', function () {
+    location.href = buildSmsUrl();
+  });
+
+  var shoutTimer = null;
+  document.getElementById('shoutBtn').addEventListener('click', function () {
+    if (shoutTimer) return;
+    speak('救命！请帮帮我！');
+    var times = 0;
+    shoutTimer = setInterval(function () {
+      times++;
+      if (times >= 3) { clearInterval(shoutTimer); shoutTimer = null; return; }
+      speak('救命！请帮帮我！');
+    }, 2500);
+  });
+
+  function closeAlarm(msg) {
+    if (alarmTimer) clearInterval(alarmTimer);
+    if (shoutTimer) { clearInterval(shoutTimer); shoutTimer = null; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    alarmEl.classList.remove('show');
+    alarmActive = false;
+    if (msg) { setState(msg); speak(msg); }
+  }
+
+  /* ---- 紧急设置（联系电话，存 localStorage） ---- */
+  var settingsEl = document.getElementById('settings');
+  var phoneInput = document.getElementById('phoneInput');
+  document.getElementById('settingsBtn').addEventListener('click', function () {
+    phoneInput.value = EMERGENCY_PHONE;
+    settingsEl.classList.add('show');
+  });
+  document.getElementById('saveSettings').addEventListener('click', function () {
+    var v = phoneInput.value.trim();
+    if (!v) { speak('请输入电话号码。'); return; }
+    EMERGENCY_PHONE = v;
+    localStorage.setItem('ictDemoEmergencyPhone', v);
+    settingsEl.classList.remove('show');
+    setState('已保存紧急联系电话：' + v);
+    speak('已保存紧急联系电话。');
+  });
+  document.getElementById('closeSettings').addEventListener('click', function () {
+    settingsEl.classList.remove('show');
+  });
+</script>
+</body>
+</html>

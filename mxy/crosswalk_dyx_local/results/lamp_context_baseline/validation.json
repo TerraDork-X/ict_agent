@@ -1,0 +1,436 @@
+{
+  "train_crop_counts": {
+    "red": 18,
+    "non_pedestrian_signal": 26,
+    "green": 19
+  },
+  "note": "Pre-cropped development regression and validation distractors; not a full-frame detector.",
+  "crop_only": {
+    "regression": {
+      "scores": {
+        "red": {
+          "n": 5,
+          "correct": 4
+        },
+        "green": {
+          "n": 3,
+          "correct": 2
+        },
+        "non_pedestrian_signal": {
+          "n": 1,
+          "correct": 0
+        }
+      },
+      "samples": [
+        {
+          "image": "heon_IMG_0839.JPG",
+          "box": [
+            386,
+            73,
+            407,
+            105
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "heon_IMG_0839.JPG",
+          "box": [
+            830,
+            75,
+            855,
+            109
+          ],
+          "label": "green",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "john_IMG_2090.jpg",
+          "box": [
+            466,
+            75,
+            486,
+            101
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "heon_IMG_0971.JPG",
+          "box": [
+            465,
+            128,
+            483,
+            151
+          ],
+          "label": "red",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "heon_IMG_0971.JPG",
+          "box": [
+            708,
+            106,
+            742,
+            156
+          ],
+          "label": "green",
+          "prediction": "green"
+        },
+        {
+          "image": "john_IMG_1024.jpg",
+          "box": [
+            535,
+            120,
+            554,
+            145
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "john_IMG_2217.jpg",
+          "box": [
+            566,
+            82,
+            584,
+            106
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "sam_IMG_2094.JPG",
+          "box": [
+            570,
+            190,
+            596,
+            216
+          ],
+          "label": "green",
+          "prediction": "green"
+        },
+        {
+          "image": "sam_IMG_2094.JPG",
+          "box": [
+            299,
+            36,
+            328,
+            69
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "red"
+        }
+      ]
+    },
+    "extra_negative_validation": {
+      "scores": {
+        "red": {
+          "n": 0,
+          "correct": 0
+        },
+        "green": {
+          "n": 0,
+          "correct": 0
+        },
+        "non_pedestrian_signal": {
+          "n": 7,
+          "correct": 6
+        }
+      },
+      "samples": [
+        {
+          "image": "john_IMG_0933.jpg",
+          "box": [
+            24,
+            60,
+            72,
+            101
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "john_IMG_1788.jpg",
+          "box": [
+            126,
+            70,
+            204,
+            146
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "sam_IMG_1933.JPG",
+          "box": [
+            0,
+            144,
+            60,
+            200
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "IMG_1981.JPG",
+          "box": [
+            140,
+            46,
+            161,
+            66
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "red"
+        },
+        {
+          "image": "john_IMG_1332.jpg",
+          "box": [
+            124,
+            70,
+            154,
+            83
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "IMG_2122.JPG",
+          "box": [
+            82,
+            27,
+            103,
+            48
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "IMG_1874.JPG",
+          "box": [
+            392,
+            8,
+            410,
+            24
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        }
+      ]
+    }
+  },
+  "with_context": {
+    "regression": {
+      "scores": {
+        "red": {
+          "n": 5,
+          "correct": 4
+        },
+        "green": {
+          "n": 3,
+          "correct": 2
+        },
+        "non_pedestrian_signal": {
+          "n": 1,
+          "correct": 0
+        }
+      },
+      "samples": [
+        {
+          "image": "heon_IMG_0839.JPG",
+          "box": [
+            386,
+            73,
+            407,
+            105
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "heon_IMG_0839.JPG",
+          "box": [
+            830,
+            75,
+            855,
+            109
+          ],
+          "label": "green",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "john_IMG_2090.jpg",
+          "box": [
+            466,
+            75,
+            486,
+            101
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "heon_IMG_0971.JPG",
+          "box": [
+            465,
+            128,
+            483,
+            151
+          ],
+          "label": "red",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "heon_IMG_0971.JPG",
+          "box": [
+            708,
+            106,
+            742,
+            156
+          ],
+          "label": "green",
+          "prediction": "green"
+        },
+        {
+          "image": "john_IMG_1024.jpg",
+          "box": [
+            535,
+            120,
+            554,
+            145
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "john_IMG_2217.jpg",
+          "box": [
+            566,
+            82,
+            584,
+            106
+          ],
+          "label": "red",
+          "prediction": "red"
+        },
+        {
+          "image": "sam_IMG_2094.JPG",
+          "box": [
+            570,
+            190,
+            596,
+            216
+          ],
+          "label": "green",
+          "prediction": "green"
+        },
+        {
+          "image": "sam_IMG_2094.JPG",
+          "box": [
+            299,
+            36,
+            328,
+            69
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "red"
+        }
+      ]
+    },
+    "extra_negative_validation": {
+      "scores": {
+        "red": {
+          "n": 0,
+          "correct": 0
+        },
+        "green": {
+          "n": 0,
+          "correct": 0
+        },
+        "non_pedestrian_signal": {
+          "n": 7,
+          "correct": 7
+        }
+      },
+      "samples": [
+        {
+          "image": "john_IMG_0933.jpg",
+          "box": [
+            24,
+            60,
+            72,
+            101
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "john_IMG_1788.jpg",
+          "box": [
+            126,
+            70,
+            204,
+            146
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "sam_IMG_1933.JPG",
+          "box": [
+            0,
+            144,
+            60,
+            200
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "IMG_1981.JPG",
+          "box": [
+            140,
+            46,
+            161,
+            66
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "john_IMG_1332.jpg",
+          "box": [
+            124,
+            70,
+            154,
+            83
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "IMG_2122.JPG",
+          "box": [
+            82,
+            27,
+            103,
+            48
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        },
+        {
+          "image": "IMG_1874.JPG",
+          "box": [
+            392,
+            8,
+            410,
+            24
+          ],
+          "label": "non_pedestrian_signal",
+          "prediction": "non_pedestrian_signal"
+        }
+      ]
+    }
+  }
+}

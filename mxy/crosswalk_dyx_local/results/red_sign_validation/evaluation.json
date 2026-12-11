@@ -1,0 +1,338 @@
+{
+  "photo_count": 8,
+  "intersection_count": 6,
+  "target_red_found": 3,
+  "reviewed_sign_as_candidate": 0,
+  "selected_correct_target": 0,
+  "potential_wrong_cue": 0,
+  "full_frame_status": {
+    "insufficient_evidence": 8
+  },
+  "audio_tested": false,
+  "rows": [
+    {
+      "image": "heon_IMG_1399.JPG",
+      "dataset_split": "validation",
+      "intersection": "x1",
+      "target": [
+        729,
+        218,
+        743,
+        234
+      ],
+      "sign": [
+        492,
+        103,
+        610,
+        123
+      ],
+      "endpoints": [
+        [
+          627.3767838478088,
+          324.1305774450302
+        ],
+        [
+          88.20557543635368,
+          666.3867123126984
+        ]
+      ],
+      "lights": [
+        {
+          "state": "red",
+          "box": [
+            730,
+            219,
+            742,
+            232
+          ],
+          "source": "compact_icon_housing",
+          "role": "target"
+        }
+      ],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "red",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    },
+    {
+      "image": "heon_IMG_1397.JPG",
+      "dataset_split": "validation",
+      "intersection": "x1",
+      "target": [
+        346,
+        227,
+        358,
+        241
+      ],
+      "sign": [
+        55,
+        100,
+        172,
+        132
+      ],
+      "endpoints": [
+        [
+          364.2181177139282,
+          288.29264241456985
+        ],
+        [
+          781.3447637557983,
+          630.8188263773918
+        ]
+      ],
+      "lights": [],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "red",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    },
+    {
+      "image": "heon_IMG_1616.JPG",
+      "dataset_split": "training",
+      "intersection": "x1",
+      "target": [
+        366,
+        188,
+        378,
+        207
+      ],
+      "sign": [
+        410,
+        55,
+        531,
+        92
+      ],
+      "endpoints": [
+        [
+          354.99405097961426,
+          286.88741594552994
+        ],
+        [
+          861.433117389679,
+          622.1913921833038
+        ]
+      ],
+      "lights": [],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "non_pedestrian_signal",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    },
+    {
+      "image": "sam_IMG_1712.jpg",
+      "dataset_split": "testing",
+      "intersection": "x2",
+      "target": [
+        105,
+        180,
+        123,
+        202
+      ],
+      "sign": [
+        141,
+        232,
+        240,
+        248
+      ],
+      "endpoints": [
+        [
+          237.30663442611694,
+          322.2814695239067
+        ],
+        [
+          315.65079045295715,
+          664.6731380224228
+        ]
+      ],
+      "lights": [
+        {
+          "state": "red",
+          "box": [
+            106,
+            180,
+            121,
+            200
+          ],
+          "source": "compact_icon_housing",
+          "role": "target"
+        }
+      ],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "red",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    },
+    {
+      "image": "sam_IMG_0951.jpg",
+      "dataset_split": "validation",
+      "intersection": "x3",
+      "target": [
+        370,
+        206,
+        389,
+        233
+      ],
+      "sign": [
+        531,
+        258,
+        675,
+        279
+      ],
+      "endpoints": [
+        [
+          456.87994050979614,
+          409.8720266819
+        ],
+        [
+          565.1802270412445,
+          668.5491414070129
+        ]
+      ],
+      "lights": [],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "red",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    },
+    {
+      "image": "sam_IMG_1825.JPG",
+      "dataset_split": "testing",
+      "intersection": "x4",
+      "target": [
+        253,
+        189,
+        274,
+        211
+      ],
+      "sign": [
+        164,
+        183,
+        250,
+        205
+      ],
+      "endpoints": [
+        [
+          477.1638021469116,
+          327.4322174191475
+        ],
+        [
+          407.3362959623337,
+          656.4542627334595
+        ]
+      ],
+      "lights": [],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "red",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    },
+    {
+      "image": "sam_IMG_2102.JPG",
+      "dataset_split": "training",
+      "intersection": "x5",
+      "target": [
+        399,
+        163,
+        413,
+        185
+      ],
+      "sign": [
+        415,
+        161,
+        501,
+        183
+      ],
+      "endpoints": [
+        [
+          334.46170449256897,
+          318.18307507038116
+        ],
+        [
+          583.0014309883118,
+          664.9798411130905
+        ]
+      ],
+      "lights": [],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "non_pedestrian_signal",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    },
+    {
+      "image": "john_IMG_1037.jpg",
+      "dataset_split": "training",
+      "intersection": "x6",
+      "target": [
+        487,
+        118,
+        506,
+        137
+      ],
+      "sign": [
+        575,
+        129,
+        677,
+        148
+      ],
+      "endpoints": [
+        [
+          506.0291368961334,
+          240.21581688523293
+        ],
+        [
+          -33.77683961391449,
+          461.6656104326248
+        ]
+      ],
+      "lights": [
+        {
+          "state": "red",
+          "box": [
+            487,
+            118,
+            505,
+            135
+          ],
+          "source": "compact_icon_housing",
+          "role": "target"
+        }
+      ],
+      "status": "insufficient_evidence",
+      "selected": null,
+      "potential_wrong_cue": false,
+      "crop_predictions": {
+        "target": "red",
+        "sign": "non_pedestrian_signal",
+        "sign_fragment": "non_pedestrian_signal"
+      }
+    }
+  ]
+}

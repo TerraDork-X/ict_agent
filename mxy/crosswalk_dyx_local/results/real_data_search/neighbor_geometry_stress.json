@@ -1,0 +1,49 @@
+{
+  "image": "john_IMG_1024.jpg",
+  "actual_lamp_boxes": true,
+  "simulated_far_endpoint_shift": true,
+  "trial_single_limit": 0.15,
+  "width": 876,
+  "rows": [
+    {
+      "shift_px": 0,
+      "both_status": "geometry_candidate",
+      "both_pick": "target",
+      "neighbor_only_status": "single_lamp_too_far",
+      "neighbor_only_selected": false,
+      "neighbor_only_distance": 0.20319523876660492
+    },
+    {
+      "shift_px": 24,
+      "both_status": "geometry_candidate",
+      "both_pick": "target",
+      "neighbor_only_status": "single_lamp_too_far",
+      "neighbor_only_selected": false,
+      "neighbor_only_distance": 0.17579797849263232
+    },
+    {
+      "shift_px": 48,
+      "both_status": "geometry_candidate",
+      "both_pick": "target",
+      "neighbor_only_status": "geometry_candidate",
+      "neighbor_only_selected": true,
+      "neighbor_only_distance": 0.1484007182186597
+    },
+    {
+      "shift_px": 72,
+      "both_status": "geometry_candidate",
+      "both_pick": "target",
+      "neighbor_only_status": "geometry_candidate",
+      "neighbor_only_selected": true,
+      "neighbor_only_distance": 0.1210034579446871
+    },
+    {
+      "shift_px": 96,
+      "both_status": "ambiguous",
+      "both_pick": null,
+      "neighbor_only_status": "geometry_candidate",
+      "neighbor_only_selected": true,
+      "neighbor_only_distance": 0.0936061976707145
+    }
+  ]
+}
