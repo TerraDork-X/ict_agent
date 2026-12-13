@@ -18,7 +18,8 @@
 <main class="wrap">
   <div class="workspace">
     <figure class="preview" id="preview">
-      <figcaption>后置摄像头</figcaption>
+      <figcaption id="source-label">后置摄像头</figcaption>
+      <img id="sample" src="/sample.jpg" loading="lazy" alt="用于识别演示的路口照片" hidden>
       <video id="view" muted autoplay playsinline aria-label="摄像头实时预览"></video>
       <div class="standby"><span class="reticle" aria-hidden="true"></span><p>等待开启摄像头</p></div>
     </figure>
@@ -29,6 +30,7 @@
         <option value="crosswalk">斑马线与占道提醒</option>
       </select>
       <button id="action">开始视频辅助</button>
+      <button id="demo">试用路口样图</button>
       <div class="readout">
         <h2>当前提示</h2>
         <p id="cue" role="status">连接后，请把后置摄像头朝向前方。</p>

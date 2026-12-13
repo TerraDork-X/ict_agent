@@ -89,3 +89,12 @@ footer { color: var(--muted); font-size: .82rem; padding-bottom: max(20px, env(s
   .controls { border-radius: 23px; padding: 20px; }
   .tool-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+#sample { width: 100%; height: 100%; object-fit: contain; }
+.preview[data-live="sample"] .standby { display: none; }
+#demo {
+  margin-top: 8px;
+  background: white;
+  border: 1px solid #879e91;
+}
+#demo:disabled { opacity: .65; cursor: default; }

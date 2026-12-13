@@ -23,6 +23,7 @@ def main():
         for path in ("/navigation", "/camera-check", "/fall-alert"):
             with urlopen(base + path, timeout=10) as r:
                 assert r.status == 200 and r.headers.get_content_type() == "text/html"
+                assert "返回视路首页" in r.read().decode()
 
         def post(path, session="", data=b"", auth=token):
             req = Request(base + path, data=data, headers={"Authorization": "Bearer " + auth,
@@ -38,7 +39,9 @@ def main():
             else:
                 raise AssertionError("Expected rejection")
 
-        photo = (HERE.parent / "crosswalk/alignment-input.jpg").read_bytes()
+        with urlopen(base + "/sample.jpg", timeout=10) as r:
+            assert r.headers.get_content_type() == "image/jpeg"
+            photo = r.read()
         rejected(401, "/start/tactile", auth="incorrect")
         for mode in ("tactile", "crosswalk"):
             session = post("/start/" + mode)["session"]

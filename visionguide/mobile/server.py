@@ -129,6 +129,7 @@ class Handler(BaseHTTPRequestHandler):
         paths = {"/": ("index.html", "text/html; charset=utf-8"),
                  "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                  "/style.css": ("style.css", "text/css; charset=utf-8"),
+                 "/sample.jpg": ("../crosswalk/alignment-input.jpg", "image/jpeg"),
                  "/navigation": ("../../index.html", "text/html; charset=utf-8"),
                  "/camera-check": ("../../camera.html", "text/html; charset=utf-8"),
                  "/fall-alert": ("../../fall.html", "text/html; charset=utf-8")}
