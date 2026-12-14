@@ -150,7 +150,7 @@ function lastBefore(rows, time) {
 
 function connectSpeechOutput(source) {
     const gain = audio.createGain();
-    gain.gain.value = 1.6;
+    gain.gain.value = 5;
     const compressor = audio.createDynamicsCompressor();
     compressor.threshold.value = -4;
     compressor.knee.value = 0;
