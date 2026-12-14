@@ -132,7 +132,8 @@ function speakNumber(cue) {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     const utterance = new SpeechSynthesisUtterance(cue[3].split("/").at(-1) + "秒");
     utterance.lang = "zh-CN";
-    utterance.rate = 1.3;
+    utterance.rate = 1.1;
+    utterance.volume = 1;
     speakingNumber = true;
     window.speechSynthesis.speak(utterance);
 }
@@ -145,6 +146,16 @@ function lastBefore(rows, time) {
         else hi = middle;
     }
     return lo - 1;
+}
+
+function connectSpeechOutput(source) {
+    const gain = audio.createGain();
+    gain.gain.value = 1.6;
+    const compressor = audio.createDynamicsCompressor();
+    compressor.threshold.value = -4;
+    compressor.knee.value = 0;
+    compressor.ratio.value = 12;
+    source.connect(gain).connect(compressor).connect(audio.destination);
 }
 
 function syncSound(cue, time) {
@@ -167,7 +178,7 @@ function syncSound(cue, time) {
     if (span <= 0) return;
     source = audio.createBufferSource();
     source.buffer = buffers[cue[3]];
-    source.connect(audio.destination);
+    connectSpeechOutput(source);
     source.start(0, offset, span);
     audioKey = cue;
 }
@@ -300,7 +311,7 @@ byId("repeat").onclick=async () => {
         replaying=true;
         source=audio.createBufferSource();
         source.buffer=buffers[cue[3]];
-        source.connect(audio.destination);
+        connectSpeechOutput(source);
         source.onended=() => { replaying=false; byId("status").textContent=""; };
         source.start();
         byId("status").textContent="重听 · "+cue[2];
